@@ -3,22 +3,28 @@ const books = new Map();
 const audio = $('#voice');
 const deviceSpeech = window.speechSynthesis;
 const binding = $('#binding');
+const leftLeaf = binding.querySelector('.illustration');
+const rightLeaf = binding.querySelector('.writing');
+const storyArt = $('#art');
+const storyFrame = $('.page-frame');
 const guide = $('#guide');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 640px)');
 const root = document.documentElement;
 const displayButtons = document.querySelectorAll('.display-toggle');
 const turnSpeeds = {
-  slow: { animationMs: 1100, pauseMs: 3000 },
-  standard: { animationMs: 620, pauseMs: 850 },
-  fast: { animationMs: 300, pauseMs: 250 }
+  slow: { animationMs: 800, pauseMs: 2100, jacketMs: 2400 },
+  standard: { animationMs: 450, pauseMs: 560, jacketMs: 1650 },
+  fast: { animationMs: 210, pauseMs: 160, jacketMs: 1050 }
 };
 let turnSpeed = 'standard';
 let expandedInWindow = false;
 let switchingDisplay = false;
 let activeBook = null;
 let routeVersion = 0;
-let pageNumber = 1;
+let pageNumber = 0;
+let nextBook = null;
+let continuous = true;
 let filter = '全部';
 let listening = false;
 let utterance = null;
@@ -31,7 +37,9 @@ let latestBook;
 try {
   const savedSpeed = localStorage.getItem('lamp.turnSpeed');
   if (Object.hasOwn(turnSpeeds, savedSpeed)) turnSpeed = savedSpeed;
-  progress = JSON.parse(localStorage.getItem('lamp.pages') || '{}') || {};
+  continuous = localStorage.getItem('lamp.continuous') !== 'off';
+  const savedPages = JSON.parse(localStorage.getItem('lamp.pages') || '{}');
+  if (savedPages && typeof savedPages === 'object' && !Array.isArray(savedPages)) progress = savedPages;
   latestBook = localStorage.getItem('lamp.latest');
 } catch { /* Reading also works with browser storage disabled. */ }
 
@@ -53,9 +61,33 @@ function icon(name) {
 }
 function remembered(book) {
   const n = progress[book.id];
-  return Number.isInteger(n) && n > 1 && n < book.pageCount ? n : 1;
+  return Number.isInteger(n) && n > 1 && n <= book.pageCount ? n : 0;
 }
-function linkTo(book, n) { return '#read/' + book.id + '/' + n; }
+function linkTo(book, n = 0) {
+  const position = n === 0 ? 'cover' : n === book.pageCount + 1 ? 'back' : n;
+  return '#read/' + book.id + '/' + position;
+}
+
+function pickNextBook(current) {
+  const shelf = [...books.values()];
+  const unread = shelf.find(book => book !== current && !(progress[book.id] >= 1));
+  return unread || shelf[(shelf.indexOf(current) + 1) % shelf.length];
+}
+
+function loadBook(book) {
+  if (!book.pages && !book.loading) {
+    book.loading = fetch('./books/' + book.id + '/book.json', { cache: 'no-cache' })
+      .then(response => {
+        if (!response.ok) throw Error('Book could not be loaded');
+        return response.json();
+      }).then(data => {
+        if (data.id !== book.id || !Array.isArray(data.pages) || data.pages.length !== book.pageCount) throw Error('Incomplete book');
+        book.pages = data.pages;
+        book.backCoverAlt = data.backCoverAlt;
+      }).finally(() => { delete book.loading; });
+  }
+  return book.loading || Promise.resolve();
+}
 function asset(book, n, audioFile = false) {
   const file = String(n).padStart(2, '0');
   return './books/' + book.id + '/' + (audioFile ? 'audio/' + file + '.mp3' : file + '.webp');
@@ -68,12 +100,12 @@ function drawShelf() {
   const cards = matches.map(book => {
     const n = remembered(book);
     const link = element('a', 'book-card');
-    link.href = linkTo(book, n);
-    link.setAttribute('aria-label', (n > 1 ? '繼續閱讀' : '翻開') + '《' + book.title + '》');
+    link.href = linkTo(book);
+    link.setAttribute('aria-label', '翻開《' + book.title + '》');
     const frame = element('div', 'book-cover');
     const img = element('img');
     img.loading = 'lazy';
-    img.src = './books/' + book.id + '/thumbnail.webp';
+    img.src = './books/' + book.id + '/thumbnail.webp?v=5';
     img.alt = '';
     img.decoding = 'async';
     frame.append(img);
@@ -94,7 +126,7 @@ function drawShelf() {
   const featured = books.get(latestBook);
   const resume = featured && remembered(featured) > 1;
   const hero = $('#hero-read');
-  hero.href = resume ? linkTo(featured, remembered(featured)) : linkTo(books.values().next().value, 1);
+  hero.href = linkTo(resume ? featured : books.values().next().value);
   hero.querySelector('span').textContent = resume ? '繼續上次的故事' : '翻開今晚的繪本';
   if (resume) hero.setAttribute('aria-label', '繼續閱讀《' + featured.title + '》');
   else hero.removeAttribute('aria-label');
@@ -127,14 +159,28 @@ function parentMode() {
 function scheduleNextPage(endedAt = performance.now()) {
   clearTimeout(pendingTurn?.timer);
   const ticket = playbackVersion;
-  const remaining = Math.max(0, endedAt + turnSpeeds[turnSpeed].pauseMs - performance.now());
+  const atBack = pageNumber === activeBook.pageCount + 1;
+  const delay = atBack ? turnSpeeds[turnSpeed].jacketMs : turnSpeeds[turnSpeed].pauseMs;
+  const remaining = Math.max(0, endedAt + delay - performance.now());
   const timer = setTimeout(() => {
-    if (ticket === playbackVersion && listening) goToPage(pageNumber + 1);
+    if (ticket !== playbackVersion || !listening) return;
+    if (atBack) { if (continuous) openNextBook(); }
+    else goToPage(pageNumber + 1);
   }, remaining);
   pendingTurn = { endedAt, timer };
 }
 function startVoice() {
   if (!activeBook || !listening) return;
+  if (pageNumber === activeBook.pageCount + 1) {
+    if (!continuous || !nextBook) { parentMode(); return; }
+    const ticket = playbackVersion;
+    const jackets = binding.querySelectorAll(':scope > .jacket-leaf .jacket-image');
+    Promise.allSettled([...jackets].map(img => img.decode?.())).then(() => {
+      if (ticket === playbackVersion && listening && continuous) scheduleNextPage();
+    });
+    return;
+  }
+  if (pageNumber === 0) { goToPage(1, true); return; }
   const ticket = playbackVersion;
   const fail = message => {
     if (ticket !== playbackVersion) return;
@@ -143,10 +189,6 @@ function startVoice() {
   };
   const ended = () => {
     if (ticket !== playbackVersion || !listening) return;
-    if (pageNumber === activeBook.pages.length) {
-      parentMode();
-      return;
-    }
     scheduleNextPage();
   };
   if (!activeBook.hasNarration) {
@@ -167,7 +209,7 @@ function startVoice() {
     catch { fail('裝置語音暫時無法使用，可以用「我來講」繼續共讀。'); }
     return;
   }
-  const audioFailed = () => fail('這一頁的聲音暫時無法播放。點「聽故事」可以重試。');
+  const audioFailed = () => fail('這一頁的聲音暫時無法播放。點「AI 朗讀」可以重試。');
   audio.src = asset(activeBook, pageNumber, true);
   audio.onerror = audioFailed;
   audio.onended = () => { if (audio.ended) ended(); };
@@ -186,30 +228,89 @@ function storyParagraphs(page) {
   });
 }
 
-function drawPage() {
-  const page = activeBook.pages[pageNumber - 1];
-  const last = activeBook.pages.length;
-  $('#art').src = asset(activeBook, pageNumber);
-  $('#art').alt = page.alt;
-  $('#page-text').replaceChildren(...storyParagraphs(page));
-  $('#folio').textContent = String(pageNumber).padStart(2, '0');
-  $('#page-numbers').textContent = pageNumber + ' / ' + last;
-  $('#prev').disabled = pageNumber === 1;
-  $('#next').disabled = pageNumber === last;
-  $('#book-end').hidden = pageNumber !== last;
+function rememberPosition() {
+  if (pageNumber === 0) return;
+  try {
+    const stored = JSON.parse(localStorage.getItem('lamp.pages') || '{}');
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) Object.assign(progress, stored);
+  } catch { /* Keep in-session history when storage is unavailable. */ }
+  if (pageNumber > activeBook.pageCount && !(progress[activeBook.id] >= 1)) return;
   progress[activeBook.id] = pageNumber;
   latestBook = activeBook.id;
   try {
     localStorage.setItem('lamp.pages', JSON.stringify(progress));
     localStorage.setItem('lamp.latest', latestBook);
   } catch { /* A bookmark is optional. */ }
+}
+function spreadAt(book, number) {
+  if (number === 0) return 'cover';
+  return number === book.pageCount + 1 ? 'back' : 'story';
+}
+function jacketUrl(book, back = false) {
+  return './books/' + book.id + '/' + (back ? 'back-cover.webp' : 'front-cover.webp');
+}
+function coverLeaf(book, back = false) {
+  const img = element('img', 'jacket-image');
+  img.src = jacketUrl(book, back);
+  img.draggable = false;
+  img.alt = back ? ('《' + book.title + '》封底。' + (book.backCoverAlt || '')) : ('《' + book.title + '》封面');
+  if (back) return img;
+  const button = element('button', 'open-jacket');
+  button.type = 'button';
+  button.setAttribute('aria-label', '翻開《' + book.title + '》');
+  button.style.backgroundImage = 'url("./books/' + book.id + '/thumbnail.webp?v=5")';
+  button.append(img);
+  return button;
+}
+function drawPage() {
+  const last = activeBook.pageCount;
+  const spread = spreadAt(activeBook, pageNumber);
+  binding.dataset.spread = spread;
+  rememberPosition();
+  nextBook = spread === 'back' ? pickNextBook(activeBook) : null;
+  leftLeaf.classList.toggle('jacket-leaf', spread !== 'story');
+  rightLeaf.classList.toggle('jacket-leaf', spread !== 'story');
+  rightLeaf.hidden = spread === 'cover';
+  const bookmark = remembered(activeBook);
+  const resume = $('#resume-page');
+  resume.hidden = spread !== 'cover' || !bookmark;
+  if (!resume.hidden) resume.textContent = '從書籤繼續 · 第 ' + bookmark + ' 頁';
+  $('#jacket-captions').hidden = spread !== 'back';
+  $('#page-status').classList.toggle('cover-status', spread !== 'story');
+  $('#prev').disabled = pageNumber === 0;
+  $('#next').disabled = false;
+  $('#next').setAttribute('aria-label', nextBook ? '翻開下一本《' + nextBook.title + '》' : '下一頁');
+  if (spread === 'story') {
+    const page = activeBook.pages[pageNumber - 1];
+    if (storyArt.parentNode !== leftLeaf) leftLeaf.replaceChildren(storyArt);
+    if (storyFrame.parentNode !== rightLeaf) rightLeaf.replaceChildren(storyFrame);
+    storyArt.src = asset(activeBook, pageNumber);
+    storyArt.alt = page.alt;
+    $('#page-text').replaceChildren(...storyParagraphs(page));
+    $('#folio').textContent = String(pageNumber).padStart(2, '0');
+    $('#page-numbers').textContent = pageNumber + ' / ' + last;
+  } else {
+    leftLeaf.replaceChildren(coverLeaf(activeBook, spread === 'back'));
+    rightLeaf.replaceChildren();
+    $('#page-numbers').textContent = spread === 'cover' ? '封面' : '封底';
+    if (nextBook) {
+      rightLeaf.append(coverLeaf(nextBook));
+      $('#next-title').textContent = '下一本《' + nextBook.title + '》';
+      loadBook(nextBook).catch(() => { /* A click can retry the prefetch. */ });
+    }
+  }
   for (const n of [pageNumber + 1, pageNumber - 1]) {
     if (n > 0 && n <= last) new Image().src = asset(activeBook, n);
+  }
+  if (pageNumber === last) {
+    new Image().src = jacketUrl(activeBook, true);
+    new Image().src = jacketUrl(pickNextBook(activeBook));
   }
 }
 function copyLeaf(selector) {
   const copy = binding.querySelector(':scope > ' + selector).cloneNode(true);
   for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
+  copy.inert = true;
   return copy;
 }
 function finishAnimation() {
@@ -249,21 +350,89 @@ function animateTurn(forward, oldArt, oldWords, onSettled) {
   turnAnimation = { sheet, under, timer: setTimeout(done, animationMs + 120) };
   sheet.addEventListener('animationend', event => { if (event.target === sheet) done(); });
 }
-function goToPage(n) {
-  if (!activeBook || n < 1 || n > activeBook.pages.length || n === pageNumber) return;
+function captureJacket(forward) {
+  const leaf = binding.dataset.spread === 'cover' || !forward ? leftLeaf : rightLeaf;
+  return { rect: leaf.getBoundingClientRect(), copy: copyLeaf(leaf === leftLeaf ? '.illustration' : '.writing') };
+}
+function animateJacket(snapshot, forward, onSettled) {
+  const rect = binding.getBoundingClientRect();
+  const sheet = element('div', 'jacket-turn' + (forward ? '' : ' backwards'));
+  sheet.setAttribute('aria-hidden', 'true');
+  sheet.style.left = (snapshot.rect.left - rect.left) + 'px';
+  sheet.style.top = (snapshot.rect.top - rect.top) + 'px';
+  sheet.style.width = snapshot.rect.width + 'px';
+  sheet.style.height = snapshot.rect.height + 'px';
+  const ms = turnSpeeds[turnSpeed].animationMs;
+  sheet.style.setProperty('--turn-duration', ms + 'ms');
+  sheet.append(snapshot.copy);
+  binding.append(sheet);
+  const done = () => {
+    if (turnAnimation?.sheet !== sheet) return;
+    finishAnimation();
+    onSettled();
+  };
+  turnAnimation = { sheet, timer: setTimeout(done, ms + 100) };
+  sheet.addEventListener('animationend', event => { if (event.target === sheet) done(); });
+}
+function goToPage(n, immediateVoice = false, book = activeBook) {
+  if (!activeBook || n < 0 || n > book.pageCount + 1 || (book === activeBook && n === pageNumber)) return;
   clearPlayback();
   finishAnimation();
   const ticket = playbackVersion;
   const animate = !reduceMotion.matches;
-  const oldArt = animate && copyLeaf('.illustration');
-  const oldWords = animate && copyLeaf('.writing');
-  const forward = n > pageNumber;
+  const changingBook = activeBook !== book;
+  const forward = changingBook || n > pageNumber || (book === nextBook && n === 1);
+  const jacket = animate && (binding.dataset.spread !== 'story' || spreadAt(book, n) !== 'story');
+  const snapshot = jacket && captureJacket(forward);
+  const oldArt = animate && !jacket && copyLeaf('.illustration');
+  const oldWords = animate && !jacket && copyLeaf('.writing');
+  const focusedOnCover = binding.contains(document.activeElement);
+  activeBook = book;
   pageNumber = n;
+  if (changingBook) configureBook();
   history.replaceState(null, '', linkTo(activeBook, n));
   drawPage();
-  const settled = () => { if (ticket === playbackVersion && listening) startVoice(); };
-  if (animate) animateTurn(forward, oldArt, oldWords, settled);
+  if (focusedOnCover) $('#next').focus({ preventScroll: true });
+  const settled = () => { if (!immediateVoice && ticket === playbackVersion && listening) startVoice(); };
+  if (jacket) animateJacket(snapshot, forward, settled);
+  else if (animate) animateTurn(forward, oldArt, oldWords, settled);
   else settled();
+  if (immediateVoice && listening) startVoice();
+}
+async function openNextBook() {
+  if (!activeBook || !nextBook || pageNumber !== activeBook.pageCount + 1) return;
+  const target = nextBook;
+  const hash = location.hash;
+  clearPlayback();
+  const ticket = playbackVersion;
+  if (!target.pages) {
+    $('#audio-message').textContent = '正在翻開《' + target.title + '》…';
+    try { await loadBook(target); }
+    catch {
+      if (ticket !== playbackVersion || location.hash !== hash) return;
+      parentMode();
+      $('#audio-message').textContent = '下一本暫時連不上。點右側封面可以重試。';
+      return;
+    }
+  }
+  if (ticket !== playbackVersion || location.hash !== hash) return;
+  goToPage(1, false, target);
+}
+function turnBy(delta) {
+  if (!activeBook) return;
+  if (delta === 1 && pageNumber === activeBook.pageCount + 1) openNextBook();
+  else goToPage(pageNumber + delta);
+}
+function configureBook() {
+  document.title = activeBook.title + '｜枕邊故事燈';
+  $('#reading-title').textContent = activeBook.title;
+  const canReadLocally = Boolean(deviceSpeech && window.SpeechSynthesisUtterance);
+  $('#listen').disabled = !activeBook.hasNarration && !canReadLocally;
+  $('#voice-note').textContent = '';
+  if (!activeBook.hasNarration) {
+    $('#voice-note').textContent = canReadLocally ? '本書的正式旁白製作中，AI 朗讀會使用裝置的中文語音。' : '本書旁白錄製中，可以先親子共讀。';
+    if (canReadLocally) deviceSpeech.getVoices();
+  }
 }
 function closeBook() {
   if ($('#reader').hidden) return;
@@ -272,6 +441,7 @@ function closeBook() {
   audio.removeAttribute('src');
   audio.load();
   activeBook = null;
+  nextBook = null;
   $('#reader').hidden = true;
   $('#home').hidden = false;
   document.title = '枕邊故事燈｜睡前繪本書架';
@@ -282,14 +452,14 @@ function closeBook() {
 async function route() {
   const visit = ++routeVersion;
   const requestedHash = location.hash;
-  const match = /^#read\/([a-z-]+)(?:\/(\d+))?$/.exec(location.hash);
+  const match = /^#read\/([a-z-]+)(?:\/(cover|back|\d+))?$/.exec(location.hash);
   const book = match && books.get(match[1]);
   if (!book) {
     closeBook();
     if (location.hash === '#shelf') requestAnimationFrame(() => $('#shelf').scrollIntoView());
     return;
   }
-  const n = Math.max(1, Math.min(book.pageCount, Number(match[2]) || 1));
+  const n = match[2] === 'back' ? book.pageCount + 1 : Math.min(book.pageCount + 1, Number(match[2]) || 0);
   if (activeBook === book) { goToPage(n); return; }
   parentMode();
   finishAnimation();
@@ -304,11 +474,7 @@ async function route() {
     notice.hidden = false;
     notice.textContent = '正在翻開繪本…';
     try {
-      const response = await fetch('./books/' + book.id + '/book.json', { cache: 'no-cache' });
-      if (!response.ok) throw Error('Book could not be loaded');
-      const data = await response.json();
-      if (data.id !== book.id || data.pages.length !== book.pageCount) throw Error('Incomplete book');
-      book.pages = data.pages;
+      await loadBook(book);
     } catch {
       if (visit !== routeVersion || location.hash !== requestedHash) return;
       const retry = element('button', null, '重新載入');
@@ -322,16 +488,7 @@ async function route() {
   pageNumber = n;
   notice.hidden = true;
   $('.reading-desk').hidden = false;
-  $('#listen').disabled = false;
-  $('#listen-label').textContent = '聽故事';
-  $('#voice-note').textContent = '';
-  if (!book.hasNarration) {
-    const canReadAloud = Boolean(deviceSpeech && window.SpeechSynthesisUtterance);
-    $('#listen').disabled = !canReadAloud;
-    $('#listen-label').textContent = canReadAloud ? '裝置朗讀' : '待配音';
-    $('#voice-note').textContent = canReadAloud ? '本書旁白錄製中，可先用裝置的中文語音朗讀。' : '本書旁白錄製中，可以先親子共讀。';
-    if (canReadAloud) deviceSpeech.getVoices();
-  }
+  configureBook();
   drawPage();
   window.scrollTo(0, 0);
   $('#reading-title').focus({ preventScroll: true });
@@ -350,8 +507,17 @@ for (const button of document.querySelectorAll('.filters button')) {
     drawShelf();
   });
 }
-$('#prev').addEventListener('click', () => goToPage(pageNumber - 1));
-$('#next').addEventListener('click', () => goToPage(pageNumber + 1));
+$('#prev').addEventListener('click', () => turnBy(-1));
+$('#next').addEventListener('click', () => turnBy(1));
+$('#next-title').addEventListener('click', openNextBook);
+$('#resume-page').addEventListener('click', () => { if (activeBook) goToPage(remembered(activeBook)); });
+const continuousSwitch = $('#continuous');
+continuousSwitch.checked = continuous;
+continuousSwitch.addEventListener('change', () => {
+  continuous = continuousSwitch.checked;
+  try { localStorage.setItem('lamp.continuous', continuous ? 'on' : 'off'); } catch { /* Session preference still applies. */ }
+  if (!continuous && activeBook && pageNumber === activeBook.pageCount + 1) parentMode();
+});
 for (const option of document.querySelectorAll('input[name="turn-speed"]')) {
   option.checked = option.value === turnSpeed;
   option.addEventListener('change', () => {
@@ -369,18 +535,26 @@ $('#listen').addEventListener('click', () => {
   startVoice();
 });
 let down = null;
+let swiped = false;
 binding.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0) return;
+  swiped = false;
   down = [event.clientX, event.clientY];
-  binding.setPointerCapture(event.pointerId);
+  if (!event.target.closest('button')) binding.setPointerCapture(event.pointerId);
 });
 binding.addEventListener('pointerup', event => {
   if (!down || !event.isPrimary) return;
   const dx = event.clientX - down[0], dy = event.clientY - down[1];
   down = null;
-  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) goToPage(pageNumber + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    swiped = true;
+    turnBy(dx < 0 ? 1 : -1);
+  }
 });
 binding.addEventListener('pointercancel', () => { down = null; });
+binding.addEventListener('click', event => {
+  if (event.target.closest('.open-jacket') && (!swiped || event.detail === 0)) turnBy(1);
+});
 
 function nativeFullscreen() {
   return document.fullscreenElement || document.webkitFullscreenElement;
@@ -445,7 +619,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     if (event.target.matches('input[name="turn-speed"]')) return;
     event.preventDefault();
-    goToPage(pageNumber + (event.key === 'ArrowRight' ? 1 : -1));
+    turnBy(event.key === 'ArrowRight' ? 1 : -1);
   } else if (event.key === 'Escape') location.hash = 'shelf';
 });
 for (const button of document.querySelectorAll('.guide-open')) {
