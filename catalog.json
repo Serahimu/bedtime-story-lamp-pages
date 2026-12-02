@@ -66,8 +66,8 @@
     "age": "3–7 歲",
     "theme": "小鎮",
     "pageCount": 16,
-    "readingSeconds": 134,
-    "hasNarration": false
+    "readingSeconds": 108.6,
+    "hasNarration": true
   },
   {
     "id": "maple-door",
@@ -136,8 +136,8 @@
     "age": "3–7 歲",
     "theme": "小鎮",
     "pageCount": 16,
-    "readingSeconds": 132,
-    "hasNarration": false
+    "readingSeconds": 100.3,
+    "hasNarration": true
   },
   {
     "id": "sleepy-comet",
@@ -146,8 +146,8 @@
     "age": "3–7 歲",
     "theme": "天空",
     "pageCount": 16,
-    "readingSeconds": 128,
-    "hasNarration": false
+    "readingSeconds": 112.8,
+    "hasNarration": true
   },
   {
     "id": "sleepy-seed",
@@ -176,8 +176,8 @@
     "age": "3–7 歲",
     "theme": "小鎮",
     "pageCount": 16,
-    "readingSeconds": 135,
-    "hasNarration": false
+    "readingSeconds": 106.2,
+    "hasNarration": true
   },
   {
     "id": "badger-bell",
@@ -196,8 +196,8 @@
     "age": "3–7 歲",
     "theme": "天空",
     "pageCount": 16,
-    "readingSeconds": 132,
-    "hasNarration": false
+    "readingSeconds": 114.7,
+    "hasNarration": true
   },
   {
     "id": "star-train",
@@ -236,8 +236,8 @@
     "age": "3–7 歲",
     "theme": "小鎮",
     "pageCount": 16,
-    "readingSeconds": 137,
-    "hasNarration": false
+    "readingSeconds": 122.2,
+    "hasNarration": true
   },
   {
     "id": "seaglass-shop",
@@ -276,8 +276,8 @@
     "age": "3–7 歲",
     "theme": "森林",
     "pageCount": 16,
-    "readingSeconds": 132,
-    "hasNarration": false
+    "readingSeconds": 118.9,
+    "hasNarration": true
   },
   {
     "id": "lighthouse-break",
@@ -286,8 +286,8 @@
     "age": "3–7 歲",
     "theme": "海邊",
     "pageCount": 16,
-    "readingSeconds": 133,
-    "hasNarration": false
+    "readingSeconds": 111.3,
+    "hasNarration": true
   },
   {
     "id": "woodpecker-window",
@@ -296,7 +296,7 @@
     "age": "3–7 歲",
     "theme": "森林",
     "pageCount": 16,
-    "readingSeconds": 136,
-    "hasNarration": false
+    "readingSeconds": 115.3,
+    "hasNarration": true
   }
 ]
