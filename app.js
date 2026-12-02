@@ -82,7 +82,7 @@ function pickNextBook(current) {
 
 function loadBook(book) {
   if (!book.pages && !book.loading) {
-    const file = './books/' + book.id + '/book.json' + (book.hasZhuyin ? '?v=9' : '');
+    const file = './books/' + book.id + '/book.json' + (book.hasZhuyin ? '?v=10' : '');
     book.loading = fetch(file, { cache: 'no-cache' })
       .then(response => {
         if (!response.ok) throw Error('Book could not be loaded');
@@ -103,7 +103,7 @@ function asset(book, n, audioFile = false) {
 function buildShelfFilters(catalog) {
   const displayOrder = {
     theme: ['森林', '海邊', '天空', '小鎮'],
-    artStyle: ['水彩與水粉', '色鉛筆', '蠟筆與粉彩', '版畫', '紙藝拼貼', '布藝拼貼']
+    artStyle: ['水彩與水粉', '色鉛筆', '蠟筆與粉彩', '粗顆粒蠟筆', '版畫', '紙藝拼貼', '布藝拼貼']
   };
   for (const group of filterGroups) {
     const field = group.dataset.filter;
@@ -742,7 +742,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && lis
 window.addEventListener('hashchange', () => { if (books.size) route(); });
 
 async function loadLibrary() {
-  const response = await fetch('./catalog.json?v=9', { cache: 'no-cache' });
+  const response = await fetch('./catalog.json?v=10', { cache: 'no-cache' });
   if (!response.ok) throw Error('Shelf could not be loaded');
   const catalog = await response.json();
   if (!catalog.length) throw Error('Shelf is empty');
