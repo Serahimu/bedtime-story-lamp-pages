@@ -12,6 +12,10 @@ const binding = $('#binding');
 const guide = $('#guide');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 640px)');
+const root = document.documentElement;
+const displayButtons = document.querySelectorAll('.display-toggle');
+let expandedInWindow = false;
+let switchingDisplay = false;
 let activeBook = null;
 let pageNumber = 1;
 let filter = '全部';
@@ -134,14 +138,24 @@ function startVoice() {
   });
 }
 
+function storyParagraphs(page) {
+  return page.text.split(/\n\s*\n/u).map(text => {
+    const paragraph = element('p', text === page.sound ? 'story-sound' : null);
+    for (const part of text.split(/(「[^」]*」)/u)) {
+      if (part) paragraph.append(part.startsWith('「') ? element('span', 'spoken', part) : part);
+    }
+    return paragraph;
+  });
+}
+
 function drawPage() {
   const page = activeBook.pages[pageNumber - 1];
   const last = activeBook.pages.length;
   $('#art').src = asset(activeBook, pageNumber);
   $('#art').alt = page.alt;
-  $('#page-text').textContent = page.text;
+  $('#page-text').replaceChildren(...storyParagraphs(page));
   $('#folio').textContent = String(pageNumber).padStart(2, '0');
-  $('#page-status').textContent = '第 ' + pageNumber + ' / ' + last + ' 頁';
+  $('#page-numbers').textContent = pageNumber + ' / ' + last;
   $('#prev').disabled = pageNumber === 1;
   $('#next').disabled = pageNumber === last;
   $('#book-end').hidden = pageNumber !== last;
@@ -157,11 +171,7 @@ function drawPage() {
 }
 function copyLeaf(selector) {
   const copy = binding.querySelector(':scope > ' + selector).cloneNode(true);
-  for (const node of copy.querySelectorAll('[id]')) {
-    if (node.id === 'page-text') node.classList.add('flip-copy');
-    if (node.id === 'folio') node.classList.add('folio-copy');
-    node.removeAttribute('id');
-  }
+  for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
   return copy;
 }
 function finishAnimation() {
@@ -288,8 +298,67 @@ binding.addEventListener('pointerup', event => {
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) goToPage(pageNumber + (dx < 0 ? 1 : -1));
 });
 binding.addEventListener('pointercancel', () => { down = null; });
+
+function nativeFullscreen() {
+  return document.fullscreenElement || document.webkitFullscreenElement;
+}
+function canUseFullscreen() {
+  return (document.fullscreenEnabled && root.requestFullscreen) ||
+    (document.webkitFullscreenEnabled && root.webkitRequestFullscreen);
+}
+function syncDisplay() {
+  const native = Boolean(nativeFullscreen());
+  if (native) expandedInWindow = false;
+  const expanded = native || expandedInWindow;
+  root.classList.toggle('expanded-view', expanded);
+  let label = canUseFullscreen() ? '全螢幕' : '放大顯示';
+  if (expanded) label = native ? '離開全螢幕' : '還原顯示';
+  for (const button of displayButtons) {
+    button.querySelector('use').setAttribute('href', expanded ? '#i-contract' : '#i-expand');
+    button.querySelector('span').textContent = label;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  }
+}
+async function toggleDisplay() {
+  if (switchingDisplay) return;
+  switchingDisplay = true;
+  const exiting = Boolean(nativeFullscreen());
+  try {
+    if (exiting) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      await exit.call(document);
+    } else if (expandedInWindow || !canUseFullscreen()) {
+      expandedInWindow = !expandedInWindow;
+    } else if (root.requestFullscreen && document.fullscreenEnabled) {
+      await root.requestFullscreen({ navigationUI: 'hide' });
+    } else {
+      root.webkitRequestFullscreen();
+    }
+  } catch {
+    if (!exiting) expandedInWindow = true;
+  } finally {
+    switchingDisplay = false;
+    syncDisplay();
+  }
+}
+for (const button of displayButtons) button.addEventListener('click', toggleDisplay);
+document.addEventListener('fullscreenchange', syncDisplay);
+document.addEventListener('webkitfullscreenchange', syncDisplay);
+document.addEventListener('webkitfullscreenerror', () => {
+  expandedInWindow = true;
+  syncDisplay();
+});
+syncDisplay();
+
 document.addEventListener('keydown', event => {
-  if (!activeBook || guide.open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (guide.open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'Escape' && root.classList.contains('expanded-view')) {
+    event.preventDefault();
+    toggleDisplay();
+    return;
+  }
+  if (!activeBook) return;
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     event.preventDefault();
     goToPage(pageNumber + (event.key === 'ArrowRight' ? 1 : -1));
@@ -312,7 +381,7 @@ window.addEventListener('hashchange', () => { if (books.size === bookList.length
 
 async function loadLibrary() {
   const all = await Promise.all(bookList.map(async item => {
-    const response = await fetch('./books/' + item.id + '/book.json');
+    const response = await fetch('./books/' + item.id + '/book.json', { cache: 'no-cache' });
     if (!response.ok) throw Error('Book could not be loaded');
     return response.json();
   }));

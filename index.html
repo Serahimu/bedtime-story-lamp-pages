@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#132924">
   <meta name="description" content="枕邊故事燈的原創繁體中文繪本。翻開一頁，聽台灣國語旁白，也可以關掉聲音，親自講給孩子聽。">
   <link rel="icon" href="./assets/lamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=2">
   <title>枕邊故事燈｜睡前繪本書架</title>
-  <script src="./app.js" type="module"></script>
+  <script src="./app.js?v=2" type="module"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -24,12 +24,18 @@
     <symbol id="i-right" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-contract" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
   </svg>
   <a class="skip" href="#shelf">跳到故事書架</a>
   <div id="home">
     <header class="topbar"><div class="shell top-inner">
       <a href="#" class="brand" aria-label="枕邊故事燈首頁"><svg class="brand-lamp" aria-hidden="true"><use href="#i-lamp"/></svg><span>枕邊故事燈</span></a>
-      <nav aria-label="主要選單"><a class="nav-link" href="#shelf"><svg class="ic"><use href="#i-shelf"/></svg><span>故事書架</span></a><button class="nav-link guide-open"><svg class="ic"><use href="#i-guide"/></svg><span>閱讀說明</span></button></nav>
+      <nav aria-label="主要選單">
+        <a class="nav-link" href="#shelf"><svg class="ic"><use href="#i-shelf"/></svg><span>故事書架</span></a>
+        <button class="nav-link guide-open" aria-label="閱讀說明"><svg class="ic"><use href="#i-guide"/></svg><span>閱讀說明</span></button>
+        <button type="button" class="display-toggle"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span>全螢幕</span></button>
+      </nav>
     </div></header>
     <main>
       <section class="hero" aria-labelledby="welcome-title">
@@ -53,14 +59,21 @@
     <footer class="site-footer"><div class="shell"><span class="footer-brand"><svg class="ic"><use href="#i-lamp"/></svg>枕邊故事燈</span><button class="guide-open">閱讀說明</button></div></footer>
   </div>
   <main id="reader" hidden aria-label="繪本閱讀器">
-    <header class="reader-head shell"><a href="#shelf" class="back-link"><svg class="ic"><use href="#i-left"/></svg>回書架</a><div class="reader-heading"><svg class="ic"><use href="#i-lamp"/></svg><h1 id="reading-title" tabindex="-1"></h1></div><button class="reader-help guide-open" aria-label="閱讀說明"><svg class="ic"><use href="#i-guide"/></svg></button></header>
+    <header class="reader-head shell">
+      <a href="#shelf" class="back-link"><svg class="ic"><use href="#i-left"/></svg>回書架</a>
+      <div class="reader-heading"><svg class="ic"><use href="#i-lamp"/></svg><h1 id="reading-title" tabindex="-1"></h1></div>
+      <div class="reader-tools">
+        <button class="reader-help guide-open" aria-label="閱讀說明"><svg class="ic"><use href="#i-guide"/></svg></button>
+        <button type="button" class="display-toggle"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span>全螢幕</span></button>
+      </div>
+    </header>
     <div class="reading-desk">
       <div class="binding" id="binding" aria-label="故事圖文">
         <div class="leaf illustration"><img id="art" alt="" draggable="false"></div>
-        <div class="leaf writing"><div class="page-frame"><svg class="page-motif ic" aria-hidden="true"><use href="#i-leaf"/></svg><p id="page-text"></p><span id="folio" aria-hidden="true"></span></div></div>
+        <div class="leaf writing"><div class="page-frame"><svg class="page-motif ic" aria-hidden="true"><use href="#i-leaf"/></svg><div id="page-text" class="story-copy"></div><span id="folio" class="folio" aria-hidden="true"></span></div></div>
       </div>
       <div class="reader-controls">
-        <div class="paging"><button id="prev" class="turn-button" aria-label="上一頁"><svg class="ic"><use href="#i-left"/></svg></button><span id="page-status" aria-live="polite" aria-atomic="true"></span><button id="next" class="turn-button" aria-label="下一頁"><svg class="ic"><use href="#i-right"/></svg></button></div>
+        <div class="paging"><button id="prev" class="turn-button" aria-label="上一頁"><svg class="ic"><use href="#i-left"/></svg></button><span id="page-status" aria-live="polite" aria-atomic="true"><span class="page-word">第 </span><span id="page-numbers"></span><span class="page-word"> 頁</span></span><button id="next" class="turn-button" aria-label="下一頁"><svg class="ic"><use href="#i-right"/></svg></button></div>
         <div class="modes" role="group" aria-label="閱讀模式"><button id="listen" aria-pressed="false"><svg class="ic"><use href="#i-audio"/></svg>聽故事</button><button id="parent" aria-pressed="true"><svg class="ic"><use href="#i-book"/></svg>我來講</button></div>
         <p id="audio-message" role="status"></p>
         <div id="book-end" hidden><p>晚安，明天再讀一本。</p><a href="#shelf">合上繪本，回到書架</a></div>
@@ -71,7 +84,11 @@
   <dialog id="guide" aria-labelledby="guide-title">
     <form method="dialog"><button class="dialog-close" aria-label="關閉說明"><svg class="ic"><use href="#i-close"/></svg></button></form>
     <svg class="guide-lamp" aria-hidden="true"><use href="#i-lamp"/></svg><h2 id="guide-title">一起讀，怎麼讀？</h2>
-    <dl><dt><svg class="ic"><use href="#i-book"/></svg>我來講</dt><dd>自己掌握節奏。點左右翻頁鍵、滑動書頁，或用鍵盤方向鍵翻書。</dd><dt><svg class="ic"><use href="#i-audio"/></svg>聽故事</dt><dd>從眼前這頁開始朗讀。每頁念完會稍停再翻頁，想回頭看也可以手動翻。</dd></dl>
+    <dl>
+      <dt><svg class="ic"><use href="#i-book"/></svg>我來講</dt><dd>自己掌握節奏。點左右翻頁鍵、滑動書頁，或用鍵盤方向鍵翻書。</dd>
+      <dt><svg class="ic"><use href="#i-audio"/></svg>聽故事</dt><dd>從眼前這頁開始朗讀。每頁念完會稍停再翻頁，想回頭看也可以手動翻。</dd>
+      <dt><svg class="ic"><use href="#i-expand"/></svg>全螢幕</dt><dd>點右上角的四角圖示放大畫面。再點一次，或按鍵盤上的 Esc，就能回到原來的大小。</dd>
+    </dl>
     <p>讀到一半想接著講，點「我來講」就會停在當頁。</p>
   </dialog>
 </body>
