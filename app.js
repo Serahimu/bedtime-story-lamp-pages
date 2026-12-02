@@ -82,7 +82,7 @@ function pickNextBook(current) {
 
 function loadBook(book) {
   if (!book.pages && !book.loading) {
-    const file = './books/' + book.id + '/book.json' + (book.hasZhuyin ? '?v=8' : '');
+    const file = './books/' + book.id + '/book.json' + (book.hasZhuyin ? '?v=9' : '');
     book.loading = fetch(file, { cache: 'no-cache' })
       .then(response => {
         if (!response.ok) throw Error('Book could not be loaded');
@@ -155,7 +155,7 @@ function drawShelf() {
     const meta = element('div', 'meta');
     const minutes = Math.max(1, Math.round((book.readingSeconds + (book.pageCount - 1) * secondsBetweenPages) / 60));
     meta.append(icon('time'), '約 ' + minutes + ' 分鐘', element('span', 'dot', '·'), book.age);
-    const category = element('span', 'book-category', [book.theme, book.artStyle, book.hasZhuyin && '可切換注音'].filter(Boolean).join(' · '));
+    const category = element('span', 'book-category', [book.theme, book.artStyle].filter(Boolean).join(' · '));
     category.id = 'category-' + book.id;
     link.setAttribute('aria-describedby', category.id);
     link.append(frame, category, element('h3', 'book-name', book.title), meta, element('p', 'book-blurb', book.blurb));
@@ -269,7 +269,7 @@ function phoneticText(text, readings) {
   for (const [, before, character, after, other] of text.matchAll(units)) {
     if (!character) {
       phrase = null;
-      result.append(other);
+      result.append(other === '\n' ? element('span', 'story-break', other) : other);
       continue;
     }
     const entry = readings.next().value;
@@ -519,6 +519,7 @@ function configureBook() {
   document.title = activeBook.title + '｜枕邊故事燈';
   $('#reading-title').textContent = activeBook.title;
   textMode.hidden = !activeBook.hasZhuyin;
+  binding.toggleAttribute('data-annotated', activeBook.hasZhuyin);
   $('#reader').classList.toggle('with-zhuyin', activeBook.hasZhuyin && showZhuyin);
   textMode.querySelector(showZhuyin ? '[value="on"]' : '[value="off"]').checked = true;
   const canReadLocally = Boolean(deviceSpeech && window.SpeechSynthesisUtterance);
@@ -741,7 +742,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && lis
 window.addEventListener('hashchange', () => { if (books.size) route(); });
 
 async function loadLibrary() {
-  const response = await fetch('./catalog.json?v=8', { cache: 'no-cache' });
+  const response = await fetch('./catalog.json?v=9', { cache: 'no-cache' });
   if (!response.ok) throw Error('Shelf could not be loaded');
   const catalog = await response.json();
   if (!catalog.length) throw Error('Shelf is empty');

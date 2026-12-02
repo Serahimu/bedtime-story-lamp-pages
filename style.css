@@ -1,6 +1,13 @@
 @font-face {
   font-family: "Story Iansui";
-  src: url("./assets/fonts/iansui-jellyfish.woff2") format("woff2");
+  src: url("./assets/fonts/iansui-stories.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Story Iansui";
+  src: url("./assets/fonts/noto-sans-tc-story.woff2") format("woff2");
+  unicode-range: U+784C;
   font-weight: 400;
   font-display: swap;
 }
@@ -131,6 +138,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .screen-reader-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; user-select: none; }
 .phonetic-char rt { display: none; }
 .with-zhuyin .story-copy { font-family: "Story Iansui", var(--serif); font-size: clamp(1.5rem, 5.5cqi, 2.3rem); line-height: 1.68; letter-spacing: 0; }
+.with-zhuyin .story-copy p { white-space: normal; text-wrap: pretty; }
+.with-zhuyin .story-break { display: none; }
+.with-zhuyin .story-copy .story-sound { font-size: 1em; }
 .with-zhuyin .story-copy .spoken { font-weight: inherit; }
 .with-zhuyin .phonetic-phrase { display: inline-block; white-space: nowrap; }
 .with-zhuyin .phonetic-char { display: inline-flex; align-items: center; vertical-align: middle; white-space: nowrap; letter-spacing: 0; line-height: 1; }
@@ -282,6 +292,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .reader-controls, .expanded-view .reader-controls { margin-top: 9px; }
   .page-frame { padding-block: 5% 10%; }
   .page-motif { display: none; }
+  .with-zhuyin .story-copy { font-size: clamp(1.25rem, 5.6cqi, 1.8rem); line-height: 1.54; }
 }
 @media(max-width: 370px) {
   .filter-options button { padding-inline: 8px; }
@@ -326,12 +337,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @keyframes close-jacket { 65% { opacity: .9; } to { transform: rotateY(99deg); opacity: 0; } }
 @media (max-width: 640px) {
   .text-mode { margin-bottom: 8px; }
-  #text-mode:not([hidden]) + .binding .page-frame {
+  .binding[data-annotated] {
     --annotated-size: clamp(1.45rem, 6.3cqi, 1.7rem);
-    min-height: calc(46px + var(--story-reserve, 10) * var(--annotated-size));
+  }
+  .binding[data-annotated] .page-frame {
+    min-height: calc(46px + var(--story-reserve, 12) * var(--annotated-size));
   }
   @container (max-width: 340px) {
-    .page-frame { --story-reserve: 11.7; }
+    .page-frame { --story-reserve: 13.6; }
   }
   .with-zhuyin .page-frame { padding: 14px 5% 27px; }
   .with-zhuyin .story-copy { font-size: var(--annotated-size); line-height: 1.6; }

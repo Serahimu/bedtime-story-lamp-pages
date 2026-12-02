@@ -8,7 +8,8 @@
     "artStyle": "水彩與水粉",
     "pageCount": 16,
     "readingSeconds": 154.6,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "blue-stool",
@@ -19,7 +20,8 @@
     "artStyle": "色鉛筆",
     "pageCount": 16,
     "readingSeconds": 117.7,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "hermit-door",
@@ -30,7 +32,8 @@
     "artStyle": "紙藝拼貼",
     "pageCount": 16,
     "readingSeconds": 106.0,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "cloud-tailor",
@@ -41,7 +44,8 @@
     "artStyle": "布藝拼貼",
     "pageCount": 16,
     "readingSeconds": 97.2,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "moss-pockets",
@@ -52,7 +56,8 @@
     "artStyle": "色鉛筆",
     "pageCount": 16,
     "readingSeconds": 117.5,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "tide-quilt",
@@ -63,7 +68,8 @@
     "artStyle": "蠟筆與粉彩",
     "pageCount": 16,
     "readingSeconds": 166.8,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "sock-theater",
@@ -74,7 +80,8 @@
     "artStyle": "布藝拼貼",
     "pageCount": 16,
     "readingSeconds": 108.6,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "maple-door",
@@ -85,7 +92,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 110.4,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "kite-whistle",
@@ -96,7 +104,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 103.4,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "whale-hum",
@@ -107,7 +116,8 @@
     "artStyle": "水彩與水粉",
     "pageCount": 16,
     "readingSeconds": 112.0,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "cloud-post",
@@ -118,7 +128,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 133.7,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "sand-letter",
@@ -129,7 +140,8 @@
     "artStyle": "色鉛筆",
     "pageCount": 16,
     "readingSeconds": 121.9,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "acorn-bakery",
@@ -140,7 +152,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 111.6,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "bakery-morning",
@@ -151,7 +164,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 100.3,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "sleepy-comet",
@@ -162,7 +176,8 @@
     "artStyle": "蠟筆與粉彩",
     "pageCount": 16,
     "readingSeconds": 112.8,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "sleepy-seed",
@@ -173,7 +188,8 @@
     "artStyle": "紙藝拼貼",
     "pageCount": 16,
     "readingSeconds": 135.0,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "puffin-scarf",
@@ -184,7 +200,8 @@
     "artStyle": "布藝拼貼",
     "pageCount": 16,
     "readingSeconds": 107.5,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "window-cinema",
@@ -195,7 +212,8 @@
     "artStyle": "紙藝拼貼",
     "pageCount": 16,
     "readingSeconds": 106.2,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "badger-bell",
@@ -206,7 +224,8 @@
     "artStyle": "色鉛筆",
     "pageCount": 16,
     "readingSeconds": 97.4,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "rooftop-rain",
@@ -217,7 +236,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 114.7,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "star-train",
@@ -228,7 +248,8 @@
     "artStyle": "蠟筆與粉彩",
     "pageCount": 16,
     "readingSeconds": 154.3,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "jellyfish-moon",
@@ -251,7 +272,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 96.0,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "button-bus",
@@ -262,7 +284,8 @@
     "artStyle": "紙藝拼貼",
     "pageCount": 16,
     "readingSeconds": 122.2,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "seaglass-shop",
@@ -273,7 +296,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 113.0,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "hedge-orchestra",
@@ -284,7 +308,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 100.9,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "turtle-map",
@@ -295,7 +320,8 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 108.4,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "fern-umbrella",
@@ -306,7 +332,8 @@
     "artStyle": "水彩與水粉",
     "pageCount": 16,
     "readingSeconds": 118.9,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "lighthouse-break",
@@ -317,7 +344,8 @@
     "artStyle": "水彩與水粉",
     "pageCount": 16,
     "readingSeconds": 111.3,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "woodpecker-window",
@@ -328,6 +356,7 @@
     "artStyle": "版畫",
     "pageCount": 16,
     "readingSeconds": 115.3,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   }
 ]
