@@ -239,7 +239,8 @@
     "artStyle": "水彩與水粉",
     "pageCount": 16,
     "readingSeconds": 108.3,
-    "hasNarration": true
+    "hasNarration": true,
+    "hasZhuyin": true
   },
   {
     "id": "moth-thread",

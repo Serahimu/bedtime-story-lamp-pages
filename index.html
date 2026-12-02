@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#132924">
   <meta name="description" content="枕邊故事燈的原創繁體中文繪本。翻開一頁，聽台灣國語旁白，也可以關掉聲音，親自講給孩子聽。">
   <link rel="icon" href="./assets/lamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./style.css?v=8">
   <title>枕邊故事燈｜睡前繪本書架</title>
-  <script src="./app.js?v=7" type="module"></script>
+  <script src="./app.js?v=8" type="module"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -80,6 +80,10 @@
     </header>
     <p id="book-notice" class="load-note" role="status" hidden></p>
     <div class="reading-desk">
+      <div id="text-mode" class="text-mode" role="radiogroup" aria-label="文字顯示" hidden>
+        <label><input type="radio" name="text-mode" value="on" checked><span>有注音</span></label>
+        <label><input type="radio" name="text-mode" value="off"><span>無注音</span></label>
+      </div>
       <div class="binding" id="binding" aria-label="故事圖文">
         <div class="leaf illustration"><img id="art" alt="" draggable="false"></div>
         <div class="leaf writing"><div class="page-frame"><svg class="page-motif ic" aria-hidden="true"><use href="#i-leaf"/></svg><div id="page-text" class="story-copy"></div><span id="folio" class="folio" aria-hidden="true"></span></div></div>

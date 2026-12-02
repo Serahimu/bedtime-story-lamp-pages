@@ -12,6 +12,7 @@ const storyArt = $('#art');
 const jacketSpread = binding.querySelector('.jacket-spread');
 const jacketNotes = binding.querySelector('.jacket-notes');
 const guide = $('#guide');
+const textMode = $('#text-mode');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 640px)');
 const root = document.documentElement;
@@ -29,6 +30,7 @@ let routeVersion = 0;
 let pageNumber = 0;
 let nextBook = null;
 let continuous = true;
+let showZhuyin = true;
 let listening = false;
 let utterance = null;
 let playbackVersion = 0;
@@ -41,6 +43,7 @@ try {
   const savedSpeed = localStorage.getItem('lamp.turnSpeed');
   if (Object.hasOwn(turnSpeeds, savedSpeed)) turnSpeed = savedSpeed;
   continuous = localStorage.getItem('lamp.continuous') !== 'off';
+  showZhuyin = localStorage.getItem('lamp.zhuyin') !== 'off';
   const savedPages = JSON.parse(localStorage.getItem('lamp.pages') || '{}');
   if (savedPages && typeof savedPages === 'object' && !Array.isArray(savedPages)) progress = savedPages;
   latestBook = localStorage.getItem('lamp.latest');
@@ -79,7 +82,8 @@ function pickNextBook(current) {
 
 function loadBook(book) {
   if (!book.pages && !book.loading) {
-    book.loading = fetch('./books/' + book.id + '/book.json', { cache: 'no-cache' })
+    const file = './books/' + book.id + '/book.json' + (book.hasZhuyin ? '?v=8' : '');
+    book.loading = fetch(file, { cache: 'no-cache' })
       .then(response => {
         if (!response.ok) throw Error('Book could not be loaded');
         return response.json();
@@ -87,6 +91,7 @@ function loadBook(book) {
         if (data.id !== book.id || !Array.isArray(data.pages) || data.pages.length !== book.pageCount) throw Error('Incomplete book');
         book.pages = data.pages;
         book.backCoverAlt = data.backCoverAlt;
+        book.hasZhuyin = data.pages.every(page => Array.isArray(page.zhuyin) && page.zhuyin.length);
       }).finally(() => { delete book.loading; });
   }
   return book.loading || Promise.resolve();
@@ -150,7 +155,7 @@ function drawShelf() {
     const meta = element('div', 'meta');
     const minutes = Math.max(1, Math.round((book.readingSeconds + (book.pageCount - 1) * secondsBetweenPages) / 60));
     meta.append(icon('time'), '約 ' + minutes + ' 分鐘', element('span', 'dot', '·'), book.age);
-    const category = element('span', 'book-category', [book.theme, book.artStyle].filter(Boolean).join(' · '));
+    const category = element('span', 'book-category', [book.theme, book.artStyle, book.hasZhuyin && '可切換注音'].filter(Boolean).join(' · '));
     category.id = 'category-' + book.id;
     link.setAttribute('aria-describedby', category.id);
     link.append(frame, category, element('h3', 'book-name', book.title), meta, element('p', 'book-blurb', book.blurb));
@@ -255,11 +260,54 @@ function startVoice() {
   });
 }
 
+function phoneticText(text, readings) {
+  if (!readings) return text;
+  const result = document.createDocumentFragment();
+  let phrase;
+  // Keep opening and closing punctuation on the same line as the character it belongs to.
+  const units = /([「『（《]*)(\p{Script=Han})([，。！？、：；」』）》]*)|([^])/gu;
+  for (const [, before, character, after, other] of text.matchAll(units)) {
+    if (!character) {
+      phrase = null;
+      result.append(other);
+      continue;
+    }
+    const entry = readings.next().value;
+    if (!entry) { result.append(before, character, after); continue; }
+    if (!phrase) {
+      phrase = element('span', 'phonetic-phrase');
+      result.append(phrase);
+    }
+    const tone = entry.sound.match(/[˙ˊˇˋ]/u)?.[0];
+    const ruby = element('ruby', 'phonetic-char', character);
+    const rt = element('rt', tone === '˙' ? 'neutral' : null);
+    rt.append(element('span', 'phonetic-letters', [...entry.sound.replace(/[˙ˊˇˋ]/u, '')].join('\n')));
+    if (tone) rt.append(element('span', 'phonetic-tone', tone));
+    ruby.append(rt);
+    phrase.append(before, ruby, after);
+    if (entry.last) phrase = null;
+  }
+  return result;
+}
 function storyParagraphs(page) {
+  const readings = activeBook.hasZhuyin ? page.zhuyin.flatMap(phrase =>
+    phrase.trim().split(/\s+/u).map((sound, index, sounds) => ({ sound, last: index === sounds.length - 1 }))
+  ).values() : null;
   return page.text.split(/\n\s*\n/u).map(text => {
     const paragraph = element('p', text === page.sound ? 'story-sound' : null);
+    const print = readings ? element('span') : paragraph;
+    if (readings) {
+      print.setAttribute('aria-hidden', 'true');
+      paragraph.append(element('span', 'screen-reader-copy', text), print);
+    }
     for (const part of text.split(/(「[^」]*」)/u)) {
-      if (part) paragraph.append(part.startsWith('「') ? element('span', 'spoken', part) : part);
+      if (!part) continue;
+      const content = phoneticText(part, readings);
+      if (part.startsWith('「')) {
+        const spoken = element('span', 'spoken');
+        spoken.append(content);
+        print.append(spoken);
+      } else print.append(content);
     }
     return paragraph;
   });
@@ -470,6 +518,9 @@ function turnBy(delta) {
 function configureBook() {
   document.title = activeBook.title + '｜枕邊故事燈';
   $('#reading-title').textContent = activeBook.title;
+  textMode.hidden = !activeBook.hasZhuyin;
+  $('#reader').classList.toggle('with-zhuyin', activeBook.hasZhuyin && showZhuyin);
+  textMode.querySelector(showZhuyin ? '[value="on"]' : '[value="off"]').checked = true;
   const canReadLocally = Boolean(deviceSpeech && window.SpeechSynthesisUtterance);
   $('#listen').disabled = !activeBook.hasNarration && !canReadLocally;
   $('#voice-note').textContent = '';
@@ -558,6 +609,11 @@ $('#reset-filters').addEventListener('click', () => {
 $('#prev').addEventListener('click', () => turnBy(-1));
 $('#next').addEventListener('click', () => turnBy(1));
 $('#resume-page').addEventListener('click', () => { if (activeBook) goToPage(remembered(activeBook)); });
+textMode.addEventListener('change', event => {
+  showZhuyin = event.target.value === 'on';
+  $('#reader').classList.toggle('with-zhuyin', showZhuyin);
+  try { localStorage.setItem('lamp.zhuyin', event.target.value); } catch { /* The selection still applies for this visit. */ }
+});
 const continuousSwitch = $('#continuous');
 continuousSwitch.checked = continuous;
 continuousSwitch.addEventListener('change', () => {
@@ -664,7 +720,7 @@ document.addEventListener('keydown', event => {
   }
   if (!activeBook) return;
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-    if (event.target.matches('input[name="turn-speed"]')) return;
+    if (event.target.matches('input[type="radio"]')) return;
     event.preventDefault();
     turnBy(event.key === 'ArrowRight' ? 1 : -1);
   } else if (event.key === 'Escape') location.hash = 'shelf';
@@ -685,7 +741,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && lis
 window.addEventListener('hashchange', () => { if (books.size) route(); });
 
 async function loadLibrary() {
-  const response = await fetch('./catalog.json?v=7', { cache: 'no-cache' });
+  const response = await fetch('./catalog.json?v=8', { cache: 'no-cache' });
   if (!response.ok) throw Error('Shelf could not be loaded');
   const catalog = await response.json();
   if (!catalog.length) throw Error('Shelf is empty');

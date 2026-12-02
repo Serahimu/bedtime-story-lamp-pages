@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Story Iansui";
+  src: url("./assets/fonts/iansui-jellyfish.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
   --pine: #162e29;
@@ -100,6 +106,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .reader-help .ic { width: 23px; height: 23px; }
 .reader-tools { justify-self: end; display: flex; align-items: center; gap: 7px; }
 .reading-desk { max-width: var(--desk-limit, 1250px); margin: 0 auto; padding: clamp(8px, 2vh, 24px) clamp(22px, 5vw, 80px) 15px; }
+.text-mode { display: flex; width: fit-content; margin: 0 auto 10px; padding: 2px; border: 1px solid #a3b4a16b; border-radius: 9px; background: #10251f; }
+.text-mode label { position: relative; }
+.text-mode input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.text-mode span { display: grid; place-items: center; min-height: 36px; padding-inline: 15px; color: #e1e4d6; font-size: .92rem; border-radius: 6px; }
+.text-mode input:checked + span { color: #243b32; background: #ead6a8; font-weight: 650; }
+.text-mode input:focus-visible + span { outline: 2px solid var(--honey); outline-offset: 3px; }
 #book-notice { margin: 4rem auto; padding-inline: 1rem; text-align: center; color: var(--cream); }
 #book-notice button { color: var(--honey); }
 .binding { --page-stack: 0 2px #a89b79, 0 3px #e4daba, 0 5px #b7aa88, 0 7px #50492f, 0 12px 33px #071c1480; position: relative; display: grid; grid-template: auto / repeat(2,minmax(0,1fr)); margin: 0 auto; width: min(100%, max(500px, calc((100svh - var(--reader-space, 220px)) * 2))); aspect-ratio: 2; background: #f6ecd4; border-radius: 5px 7px 7px 5px; box-shadow: var(--page-stack); perspective: 1900px; isolation: isolate; touch-action: pan-y pinch-zoom; }
@@ -115,6 +127,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .story-copy p + p { margin-block-start: .58em; }
 .story-copy .spoken { color: #345141; font-weight: 650; }
 .story-copy .story-sound { color: #81562a; font-weight: 650; font-size: 1.09em; letter-spacing: .085em; }
+.phonetic-char { display: inline; }
+.screen-reader-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; user-select: none; }
+.phonetic-char rt { display: none; }
+.with-zhuyin .story-copy { font-family: "Story Iansui", var(--serif); font-size: clamp(1.5rem, 5.5cqi, 2.3rem); line-height: 1.68; letter-spacing: 0; }
+.with-zhuyin .story-copy .spoken { font-weight: inherit; }
+.with-zhuyin .phonetic-phrase { display: inline-block; white-space: nowrap; }
+.with-zhuyin .phonetic-char { display: inline-flex; align-items: center; vertical-align: middle; white-space: nowrap; letter-spacing: 0; line-height: 1; }
+.with-zhuyin .phonetic-char rt { display: block; position: relative; width: 1.55em; margin-left: .04em; color: inherit; font: 400 .42em/.92 "Story Iansui", "PingFang TC", "Microsoft JhengHei", sans-serif; text-align: left; user-select: none; }
+.phonetic-letters { display: block; white-space: pre; }
+.phonetic-tone { position: absolute; left: 1em; bottom: .02em; }
+.neutral .phonetic-tone { top: -.58em; bottom: auto; left: 0; width: 1em; text-align: center; }
 .folio { position: absolute; bottom: 5%; right: 8%; color: #766b50; font: italic .9rem/1 var(--serif); }
 .flip-under, .flip-sheet, .flip-face { position: absolute; top: 0; bottom: 0; pointer-events: none; }
 .flip-under, .flip-sheet { width: 50%; }
@@ -302,6 +325,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @keyframes open-jacket { 65% { opacity: .9; } to { transform: rotateY(-99deg); opacity: 0; } }
 @keyframes close-jacket { 65% { opacity: .9; } to { transform: rotateY(99deg); opacity: 0; } }
 @media (max-width: 640px) {
+  .text-mode { margin-bottom: 8px; }
+  #text-mode:not([hidden]) + .binding .page-frame {
+    --annotated-size: clamp(1.45rem, 6.3cqi, 1.7rem);
+    min-height: calc(46px + var(--story-reserve, 10) * var(--annotated-size));
+  }
+  @container (max-width: 340px) {
+    .page-frame { --story-reserve: 11.7; }
+  }
+  .with-zhuyin .page-frame { padding: 14px 5% 27px; }
+  .with-zhuyin .story-copy { font-size: var(--annotated-size); line-height: 1.6; }
+  .with-zhuyin .story-copy p + p { margin-block-start: .42em; }
   .binding[data-spread="cover"] { background: #fbf3df; box-shadow: var(--page-stack); }
   .binding[data-spread="cover"] > .jacket-spread > .jacket-panel { grid-column: 1 / -1; border-radius: 5px 5px 0 0; box-shadow: none; }
   .binding[data-spread="back"] > .jacket-spread > :first-child { border-radius: 5px 0 0 0; }
