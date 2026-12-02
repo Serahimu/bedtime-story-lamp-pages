@@ -16,8 +16,8 @@
     "age": "3–7 歲",
     "theme": "小鎮",
     "pageCount": 16,
-    "readingSeconds": 135,
-    "hasNarration": false
+    "readingSeconds": 117.7,
+    "hasNarration": true
   },
   {
     "id": "hermit-door",
@@ -26,8 +26,8 @@
     "age": "3–7 歲",
     "theme": "海邊",
     "pageCount": 16,
-    "readingSeconds": 125,
-    "hasNarration": false
+    "readingSeconds": 106.0,
+    "hasNarration": true
   },
   {
     "id": "cloud-tailor",
@@ -36,8 +36,8 @@
     "age": "3–7 歲",
     "theme": "天空",
     "pageCount": 16,
-    "readingSeconds": 119,
-    "hasNarration": false
+    "readingSeconds": 97.2,
+    "hasNarration": true
   },
   {
     "id": "moss-pockets",
@@ -46,8 +46,8 @@
     "age": "3–7 歲",
     "theme": "森林",
     "pageCount": 16,
-    "readingSeconds": 127,
-    "hasNarration": false
+    "readingSeconds": 117.5,
+    "hasNarration": true
   },
   {
     "id": "tide-quilt",
@@ -76,8 +76,8 @@
     "age": "3–7 歲",
     "theme": "森林",
     "pageCount": 16,
-    "readingSeconds": 122,
-    "hasNarration": false
+    "readingSeconds": 110.4,
+    "hasNarration": true
   },
   {
     "id": "kite-whistle",
@@ -86,8 +86,8 @@
     "age": "3–7 歲",
     "theme": "天空",
     "pageCount": 16,
-    "readingSeconds": 129,
-    "hasNarration": false
+    "readingSeconds": 103.4,
+    "hasNarration": true
   },
   {
     "id": "whale-hum",
@@ -96,8 +96,8 @@
     "age": "3–7 歲",
     "theme": "海邊",
     "pageCount": 16,
-    "readingSeconds": 125,
-    "hasNarration": false
+    "readingSeconds": 112.0,
+    "hasNarration": true
   },
   {
     "id": "cloud-post",
@@ -116,8 +116,8 @@
     "age": "3–7 歲",
     "theme": "海邊",
     "pageCount": 16,
-    "readingSeconds": 135,
-    "hasNarration": false
+    "readingSeconds": 121.9,
+    "hasNarration": true
   },
   {
     "id": "acorn-bakery",
@@ -126,8 +126,8 @@
     "age": "3–7 歲",
     "theme": "森林",
     "pageCount": 16,
-    "readingSeconds": 124,
-    "hasNarration": false
+    "readingSeconds": 111.6,
+    "hasNarration": true
   },
   {
     "id": "bakery-morning",
@@ -166,8 +166,8 @@
     "age": "3–7 歲",
     "theme": "海邊",
     "pageCount": 16,
-    "readingSeconds": 130,
-    "hasNarration": false
+    "readingSeconds": 107.5,
+    "hasNarration": true
   },
   {
     "id": "window-cinema",
@@ -186,8 +186,8 @@
     "age": "3–7 歲",
     "theme": "森林",
     "pageCount": 16,
-    "readingSeconds": 127,
-    "hasNarration": false
+    "readingSeconds": 97.4,
+    "hasNarration": true
   },
   {
     "id": "rooftop-rain",
@@ -216,8 +216,8 @@
     "age": "3–7 歲",
     "theme": "海邊",
     "pageCount": 16,
-    "readingSeconds": 129,
-    "hasNarration": false
+    "readingSeconds": 108.3,
+    "hasNarration": true
   },
   {
     "id": "moth-thread",
@@ -226,8 +226,8 @@
     "age": "3–7 歲",
     "theme": "森林",
     "pageCount": 16,
-    "readingSeconds": 126,
-    "hasNarration": false
+    "readingSeconds": 96.0,
+    "hasNarration": true
   },
   {
     "id": "button-bus",
@@ -246,8 +246,8 @@
     "age": "3–7 歲",
     "theme": "海邊",
     "pageCount": 16,
-    "readingSeconds": 134,
-    "hasNarration": false
+    "readingSeconds": 113.0,
+    "hasNarration": true
   },
   {
     "id": "hedge-orchestra",
@@ -256,8 +256,8 @@
     "age": "3–7 歲",
     "theme": "森林",
     "pageCount": 16,
-    "readingSeconds": 127,
-    "hasNarration": false
+    "readingSeconds": 100.9,
+    "hasNarration": true
   },
   {
     "id": "turtle-map",
@@ -266,8 +266,8 @@
     "age": "3–7 歲",
     "theme": "海邊",
     "pageCount": 16,
-    "readingSeconds": 133,
-    "hasNarration": false
+    "readingSeconds": 108.4,
+    "hasNarration": true
   },
   {
     "id": "fern-umbrella",
