@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#132924">
   <meta name="description" content="枕邊故事燈的原創繁體中文繪本。翻開一頁，聽台灣國語旁白，也可以關掉聲音，親自講給孩子聽。">
   <link rel="icon" href="./assets/lamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
   <title>枕邊故事燈｜睡前繪本書架</title>
-  <script src="./app.js?v=2" type="module"></script>
+  <script src="./app.js?v=3" type="module"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -75,6 +75,14 @@
       <div class="reader-controls">
         <div class="paging"><button id="prev" class="turn-button" aria-label="上一頁"><svg class="ic"><use href="#i-left"/></svg></button><span id="page-status" aria-live="polite" aria-atomic="true"><span class="page-word">第 </span><span id="page-numbers"></span><span class="page-word"> 頁</span></span><button id="next" class="turn-button" aria-label="下一頁"><svg class="ic"><use href="#i-right"/></svg></button></div>
         <div class="modes" role="group" aria-label="閱讀模式"><button id="listen" aria-pressed="false"><svg class="ic"><use href="#i-audio"/></svg>聽故事</button><button id="parent" aria-pressed="true"><svg class="ic"><use href="#i-book"/></svg>我來講</button></div>
+        <div class="turn-speed" role="radiogroup" aria-labelledby="turn-speed-label">
+          <span id="turn-speed-label">翻頁速度</span>
+          <div class="speed-options">
+            <label><input type="radio" name="turn-speed" value="slow"><span>慢</span></label>
+            <label><input type="radio" name="turn-speed" value="standard" checked><span>標準</span></label>
+            <label><input type="radio" name="turn-speed" value="fast"><span>快</span></label>
+          </div>
+        </div>
         <p id="audio-message" role="status"></p>
         <div id="book-end" hidden><p>晚安，明天再讀一本。</p><a href="#shelf">合上繪本，回到書架</a></div>
       </div>
@@ -87,6 +95,7 @@
     <dl>
       <dt><svg class="ic"><use href="#i-book"/></svg>我來講</dt><dd>自己掌握節奏。點左右翻頁鍵、滑動書頁，或用鍵盤方向鍵翻書。</dd>
       <dt><svg class="ic"><use href="#i-audio"/></svg>聽故事</dt><dd>從眼前這頁開始朗讀。每頁念完會稍停再翻頁，想回頭看也可以手動翻。</dd>
+      <dt><svg class="ic"><use href="#i-time"/></svg>翻頁速度</dt><dd>選「慢」可以多看一會兒插畫，選「快」就會早一點翻頁。手動翻書時，也會用選好的速度翻動書頁。</dd>
       <dt><svg class="ic"><use href="#i-expand"/></svg>全螢幕</dt><dd>點右上角的四角圖示放大畫面。再點一次，或按鍵盤上的 Esc，就能回到原來的大小。</dd>
     </dl>
     <p>讀到一半想接著講，點「我來講」就會停在當頁。</p>

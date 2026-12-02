@@ -14,6 +14,12 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 640px)');
 const root = document.documentElement;
 const displayButtons = document.querySelectorAll('.display-toggle');
+const turnSpeeds = {
+  slow: { animationMs: 1100, pauseMs: 3000 },
+  standard: { animationMs: 620, pauseMs: 850 },
+  fast: { animationMs: 300, pauseMs: 250 }
+};
+let turnSpeed = 'standard';
 let expandedInWindow = false;
 let switchingDisplay = false;
 let activeBook = null;
@@ -21,12 +27,14 @@ let pageNumber = 1;
 let filter = '全部';
 let listening = false;
 let playbackVersion = 0;
-let pendingTurn = 0;
+let pendingTurn = null;
 let turnAnimation = null;
 let lastTrigger = null;
 let progress = {};
 let latestBook;
 try {
+  const savedSpeed = localStorage.getItem('lamp.turnSpeed');
+  if (Object.hasOwn(turnSpeeds, savedSpeed)) turnSpeed = savedSpeed;
   progress = JSON.parse(localStorage.getItem('lamp.pages') || '{}') || {};
   latestBook = localStorage.getItem('lamp.latest');
 } catch { /* Reading also works with browser storage disabled. */ }
@@ -58,6 +66,8 @@ function asset(book, n, audioFile = false) {
 }
 function drawShelf() {
   const catalog = $('#catalog');
+  const { pauseMs, animationMs } = turnSpeeds[turnSpeed];
+  const secondsBetweenPages = (pauseMs + (reduceMotion.matches ? 0 : animationMs)) / 1000;
   const matches = bookList.filter(item => filter === '全部' || filter === item.theme);
   const cards = matches.map(item => {
     const book = books.get(item.id);
@@ -78,7 +88,7 @@ function drawShelf() {
     }
     const meta = element('div', 'meta');
     const spokenSeconds = book.durationSeconds ?? book.pages.reduce((s, page) => s + page.text.length / 3.6, 0);
-    const minutes = Math.max(1, Math.round((spokenSeconds + (book.pages.length - 1) * 1.4) / 60));
+    const minutes = Math.max(1, Math.round((spokenSeconds + (book.pages.length - 1) * secondsBetweenPages) / 60));
     meta.append(icon('time'), '約 ' + minutes + ' 分鐘', element('span', 'dot', '·'), book.age);
     link.append(frame, element('h3', 'book-name', book.title), meta, element('p', 'book-blurb', book.blurb));
     return link;
@@ -97,7 +107,8 @@ function drawShelf() {
 
 function clearPlayback() {
   playbackVersion++;
-  clearTimeout(pendingTurn);
+  clearTimeout(pendingTurn?.timer);
+  pendingTurn = null;
   audio.onended = null;
   audio.onerror = null;
   audio.pause();
@@ -111,6 +122,15 @@ function showMode(value) {
 function parentMode() {
   clearPlayback();
   showMode(false);
+}
+function scheduleNextPage(endedAt = performance.now()) {
+  clearTimeout(pendingTurn?.timer);
+  const ticket = playbackVersion;
+  const remaining = Math.max(0, endedAt + turnSpeeds[turnSpeed].pauseMs - performance.now());
+  const timer = setTimeout(() => {
+    if (ticket === playbackVersion && listening) goToPage(pageNumber + 1);
+  }, remaining);
+  pendingTurn = { endedAt, timer };
 }
 function startVoice() {
   if (!activeBook || !listening) return;
@@ -129,9 +149,7 @@ function startVoice() {
       parentMode();
       return;
     }
-    pendingTurn = setTimeout(() => {
-      if (ticket === playbackVersion && listening) goToPage(pageNumber + 1);
-    }, 850);
+    scheduleNextPage();
   };
   audio.play().catch(error => {
     if (error.name !== 'AbortError') fail();
@@ -185,6 +203,8 @@ function animateTurn(forward, oldArt, oldWords, onSettled) {
   const mobile = narrow.matches;
   let under;
   const sheet = element('div', 'flip-sheet' + (forward ? '' : ' backwards'));
+  const { animationMs } = turnSpeeds[turnSpeed];
+  sheet.style.setProperty('--turn-duration', animationMs + 'ms');
   sheet.setAttribute('aria-hidden', 'true');
   const front = element('div', 'flip-face');
   if (mobile) {
@@ -206,7 +226,7 @@ function animateTurn(forward, oldArt, oldWords, onSettled) {
     finishAnimation();
     onSettled();
   };
-  turnAnimation = { sheet, under, timer: setTimeout(done, 740) };
+  turnAnimation = { sheet, under, timer: setTimeout(done, animationMs + 120) };
   sheet.addEventListener('animationend', event => { if (event.target === sheet) done(); });
 }
 function goToPage(n) {
@@ -277,6 +297,14 @@ for (const button of document.querySelectorAll('.filters button')) {
 }
 $('#prev').addEventListener('click', () => goToPage(pageNumber - 1));
 $('#next').addEventListener('click', () => goToPage(pageNumber + 1));
+for (const option of document.querySelectorAll('input[name="turn-speed"]')) {
+  option.checked = option.value === turnSpeed;
+  option.addEventListener('change', () => {
+    turnSpeed = option.value;
+    if (pendingTurn) scheduleNextPage(pendingTurn.endedAt);
+    try { localStorage.setItem('lamp.turnSpeed', turnSpeed); } catch { /* Keep the choice for this visit. */ }
+  });
+}
 $('#parent').addEventListener('click', parentMode);
 $('#listen').addEventListener('click', () => {
   if (listening) return;
@@ -360,6 +388,7 @@ document.addEventListener('keydown', event => {
   }
   if (!activeBook) return;
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    if (event.target.matches('input[name="turn-speed"]')) return;
     event.preventDefault();
     goToPage(pageNumber + (event.key === 'ArrowRight' ? 1 : -1));
   } else if (event.key === 'Escape') location.hash = 'shelf';
