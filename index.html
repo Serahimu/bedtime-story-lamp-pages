@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#132924">
   <meta name="description" content="枕邊故事燈的原創繁體中文繪本。翻開一頁，聽台灣國語旁白，也可以關掉聲音，親自講給孩子聽。">
   <link rel="icon" href="./assets/lamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=7">
   <title>枕邊故事燈｜睡前繪本書架</title>
-  <script src="./app.js?v=6" type="module"></script>
+  <script src="./app.js?v=7" type="module"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -48,11 +48,22 @@
         </div></div>
       </section>
       <section id="shelf" class="library" aria-labelledby="shelf-title"><div class="shell">
-        <div class="shelf-heading"><div class="shelf-title"><svg class="ic"><use href="#i-shelf"/></svg><h2 id="shelf-title">故事書架</h2></div><span id="book-count" aria-live="polite"></span></div>
-        <div class="filters" aria-label="篩選故事主題" role="group">
-          <button data-theme="全部" aria-pressed="true">全部</button><button data-theme="森林" aria-pressed="false">森林</button><button data-theme="海邊" aria-pressed="false">海邊</button><button data-theme="天空" aria-pressed="false">天空</button><button data-theme="小鎮" aria-pressed="false">小鎮</button>
+        <div class="shelf-heading"><div class="shelf-title"><svg class="ic"><use href="#i-shelf"/></svg><h2 id="shelf-title">故事書架</h2></div><span id="book-count" aria-live="polite" aria-atomic="true"></span></div>
+        <div class="shelf-filters" id="shelf-filters" hidden>
+          <div class="filter-group" data-filter="theme" role="group" aria-labelledby="scene-label">
+            <span class="filter-label" id="scene-label">場景</span>
+            <div class="filter-options"></div>
+          </div>
+          <div class="filter-group" data-filter="artStyle" role="group" aria-labelledby="art-style-label">
+            <span class="filter-label" id="art-style-label">美術風格</span>
+            <div class="filter-options"></div>
+          </div>
         </div>
         <div id="catalog" class="catalog" aria-busy="true"><p class="load-note">正在打開書架…</p></div>
+        <div id="empty-shelf" class="shelf-empty" hidden>
+          <p>這個場景和美術風格的組合目前沒有繪本。</p>
+          <button type="button" id="reset-filters">顯示全部繪本</button>
+        </div>
         <noscript>請開啟 JavaScript，以使用互動翻頁和語音朗讀。</noscript>
       </div></section>
     </main>

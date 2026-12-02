@@ -1,5 +1,8 @@
 const $ = selector => document.querySelector(selector);
 const books = new Map();
+const filters = { theme: '', artStyle: '' };
+const filterBar = $('#shelf-filters');
+const filterGroups = filterBar.querySelectorAll('.filter-group');
 const audio = $('#voice');
 const deviceSpeech = window.speechSynthesis;
 const binding = $('#binding');
@@ -26,7 +29,6 @@ let routeVersion = 0;
 let pageNumber = 0;
 let nextBook = null;
 let continuous = true;
-let filter = '全部';
 let listening = false;
 let utterance = null;
 let playbackVersion = 0;
@@ -93,11 +95,41 @@ function asset(book, n, audioFile = false) {
   const file = String(n).padStart(2, '0');
   return './books/' + book.id + '/' + (audioFile ? 'audio/' + file + '.mp3' : file + '.webp');
 }
+function buildShelfFilters(catalog) {
+  const displayOrder = {
+    theme: ['森林', '海邊', '天空', '小鎮'],
+    artStyle: ['水彩與水粉', '色鉛筆', '蠟筆與粉彩', '版畫', '紙藝拼貼', '布藝拼貼']
+  };
+  for (const group of filterGroups) {
+    const field = group.dataset.filter;
+    const available = new Set(catalog.map(book => book[field]).filter(Boolean));
+    const first = displayOrder[field].filter(value => available.has(value));
+    const values = new Set(['', ...first, ...available]);
+    const options = [...values].map(value => {
+      const button = element('button', null, value || '全部');
+      button.type = 'button';
+      button.value = value;
+      button.setAttribute('aria-controls', 'catalog');
+      return button;
+    });
+    group.querySelector('.filter-options').replaceChildren(...options);
+    group.hidden = !available.size;
+  }
+  filterBar.hidden = false;
+}
 function drawShelf() {
   const catalog = $('#catalog');
   const { pauseMs, animationMs } = turnSpeeds[turnSpeed];
   const secondsBetweenPages = (pauseMs + (reduceMotion.matches ? 0 : animationMs)) / 1000;
-  const matches = [...books.values()].filter(book => filter === '全部' || filter === book.theme);
+  const matches = [...books.values()].filter(book =>
+    (!filters.theme || book.theme === filters.theme) &&
+    (!filters.artStyle || book.artStyle === filters.artStyle)
+  );
+  for (const group of filterGroups) {
+    for (const button of group.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.value === filters[group.dataset.filter]));
+    }
+  }
   const cards = matches.map(book => {
     const n = remembered(book);
     const link = element('a', 'book-card');
@@ -118,12 +150,16 @@ function drawShelf() {
     const meta = element('div', 'meta');
     const minutes = Math.max(1, Math.round((book.readingSeconds + (book.pageCount - 1) * secondsBetweenPages) / 60));
     meta.append(icon('time'), '約 ' + minutes + ' 分鐘', element('span', 'dot', '·'), book.age);
-    link.append(frame, element('h3', 'book-name', book.title), meta, element('p', 'book-blurb', book.blurb));
+    const category = element('span', 'book-category', [book.theme, book.artStyle].filter(Boolean).join(' · '));
+    category.id = 'category-' + book.id;
+    link.setAttribute('aria-describedby', category.id);
+    link.append(frame, category, element('h3', 'book-name', book.title), meta, element('p', 'book-blurb', book.blurb));
     return link;
   });
   catalog.replaceChildren(...cards);
   catalog.setAttribute('aria-busy', 'false');
   $('#book-count').textContent = matches.length + ' 本繪本';
+  $('#empty-shelf').hidden = matches.length > 0;
   const featured = books.get(latestBook);
   const resume = featured && remembered(featured) > 1;
   const hero = $('#hero-read');
@@ -507,14 +543,18 @@ $('#catalog').addEventListener('click', event => {
   const card = event.target.closest('a.book-card');
   if (card) lastTrigger = card.hash.split('/')[1];
 });
-for (const button of document.querySelectorAll('.filters button')) {
-  button.addEventListener('click', () => {
-    if (!books.size) return;
-    filter = button.dataset.theme;
-    for (const other of document.querySelectorAll('.filters button')) other.setAttribute('aria-pressed', String(other === button));
-    drawShelf();
-  });
-}
+filterBar.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  filters[button.closest('.filter-group').dataset.filter] = button.value;
+  drawShelf();
+});
+$('#reset-filters').addEventListener('click', () => {
+  filters.theme = '';
+  filters.artStyle = '';
+  drawShelf();
+  filterBar.querySelector('button').focus();
+});
 $('#prev').addEventListener('click', () => turnBy(-1));
 $('#next').addEventListener('click', () => turnBy(1));
 $('#resume-page').addEventListener('click', () => { if (activeBook) goToPage(remembered(activeBook)); });
@@ -645,11 +685,12 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && lis
 window.addEventListener('hashchange', () => { if (books.size) route(); });
 
 async function loadLibrary() {
-  const response = await fetch('./catalog.json', { cache: 'no-cache' });
+  const response = await fetch('./catalog.json?v=7', { cache: 'no-cache' });
   if (!response.ok) throw Error('Shelf could not be loaded');
   const catalog = await response.json();
   if (!catalog.length) throw Error('Shelf is empty');
   for (const book of catalog) books.set(book.id, book);
+  buildShelfFilters(catalog);
   drawShelf();
   route();
 }
