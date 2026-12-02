@@ -1,13 +1,7 @@
 const $ = selector => document.querySelector(selector);
-const bookList = [
-  { id: 'lantern-rabbit', theme: '森林' },
-  { id: 'tide-quilt', theme: '海邊' },
-  { id: 'cloud-post', theme: '天空' },
-  { id: 'sleepy-seed', theme: '森林' },
-  { id: 'star-train', theme: '天空' }
-];
 const books = new Map();
 const audio = $('#voice');
+const deviceSpeech = window.speechSynthesis;
 const binding = $('#binding');
 const guide = $('#guide');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,9 +17,11 @@ let turnSpeed = 'standard';
 let expandedInWindow = false;
 let switchingDisplay = false;
 let activeBook = null;
+let routeVersion = 0;
 let pageNumber = 1;
 let filter = '全部';
 let listening = false;
+let utterance = null;
 let playbackVersion = 0;
 let pendingTurn = null;
 let turnAnimation = null;
@@ -57,7 +53,7 @@ function icon(name) {
 }
 function remembered(book) {
   const n = progress[book.id];
-  return Number.isInteger(n) && n > 1 && n < book.pages.length ? n : 1;
+  return Number.isInteger(n) && n > 1 && n < book.pageCount ? n : 1;
 }
 function linkTo(book, n) { return '#read/' + book.id + '/' + n; }
 function asset(book, n, audioFile = false) {
@@ -68,16 +64,16 @@ function drawShelf() {
   const catalog = $('#catalog');
   const { pauseMs, animationMs } = turnSpeeds[turnSpeed];
   const secondsBetweenPages = (pauseMs + (reduceMotion.matches ? 0 : animationMs)) / 1000;
-  const matches = bookList.filter(item => filter === '全部' || filter === item.theme);
-  const cards = matches.map(item => {
-    const book = books.get(item.id);
+  const matches = [...books.values()].filter(book => filter === '全部' || filter === book.theme);
+  const cards = matches.map(book => {
     const n = remembered(book);
     const link = element('a', 'book-card');
     link.href = linkTo(book, n);
     link.setAttribute('aria-label', (n > 1 ? '繼續閱讀' : '翻開') + '《' + book.title + '》');
     const frame = element('div', 'book-cover');
     const img = element('img');
-    img.src = './books/' + book.id + '/cover.webp';
+    img.loading = 'lazy';
+    img.src = './books/' + book.id + '/thumbnail.webp';
     img.alt = '';
     img.decoding = 'async';
     frame.append(img);
@@ -87,8 +83,7 @@ function drawShelf() {
       frame.append(flag);
     }
     const meta = element('div', 'meta');
-    const spokenSeconds = book.durationSeconds ?? book.pages.reduce((s, page) => s + page.text.length / 3.6, 0);
-    const minutes = Math.max(1, Math.round((spokenSeconds + (book.pages.length - 1) * secondsBetweenPages) / 60));
+    const minutes = Math.max(1, Math.round((book.readingSeconds + (book.pageCount - 1) * secondsBetweenPages) / 60));
     meta.append(icon('time'), '約 ' + minutes + ' 分鐘', element('span', 'dot', '·'), book.age);
     link.append(frame, element('h3', 'book-name', book.title), meta, element('p', 'book-blurb', book.blurb));
     return link;
@@ -99,7 +94,7 @@ function drawShelf() {
   const featured = books.get(latestBook);
   const resume = featured && remembered(featured) > 1;
   const hero = $('#hero-read');
-  hero.href = resume ? linkTo(featured, remembered(featured)) : linkTo(books.get(bookList[0].id), 1);
+  hero.href = resume ? linkTo(featured, remembered(featured)) : linkTo(books.values().next().value, 1);
   hero.querySelector('span').textContent = resume ? '繼續上次的故事' : '翻開今晚的繪本';
   if (resume) hero.setAttribute('aria-label', '繼續閱讀《' + featured.title + '》');
   else hero.removeAttribute('aria-label');
@@ -112,6 +107,12 @@ function clearPlayback() {
   audio.onended = null;
   audio.onerror = null;
   audio.pause();
+  if (utterance) {
+    utterance.onend = null;
+    utterance.onerror = null;
+    deviceSpeech.cancel();
+    utterance = null;
+  }
   $('#audio-message').textContent = '';
 }
 function showMode(value) {
@@ -135,24 +136,43 @@ function scheduleNextPage(endedAt = performance.now()) {
 function startVoice() {
   if (!activeBook || !listening) return;
   const ticket = playbackVersion;
-  const src = asset(activeBook, pageNumber, true);
-  audio.src = src;
-  const fail = () => {
+  const fail = message => {
     if (ticket !== playbackVersion) return;
     parentMode();
-    $('#audio-message').textContent = '這一頁的聲音暫時無法播放。點「聽故事」可以重試。';
+    $('#audio-message').textContent = message;
   };
-  audio.onerror = fail;
-  audio.onended = () => {
-    if (ticket !== playbackVersion || !listening || !audio.ended) return;
+  const ended = () => {
+    if (ticket !== playbackVersion || !listening) return;
     if (pageNumber === activeBook.pages.length) {
       parentMode();
       return;
     }
     scheduleNextPage();
   };
+  if (!activeBook.hasNarration) {
+    const voices = (deviceSpeech?.getVoices() || []).filter(voice => voice.localService);
+    const voice = voices.find(v => /^(zh|cmn).*(TW|Hant)(-|$)/i.test(v.lang) && !/HK|MO/i.test(v.lang)) ||
+      voices.find(v => /^(cmn|zh(-CN|-Hans|-SG|$))/i.test(v.lang));
+    if (!voice) {
+      fail('這台裝置目前沒有可用的中文語音，可以用「我來講」繼續共讀。');
+      return;
+    }
+    utterance = new SpeechSynthesisUtterance(activeBook.pages[pageNumber - 1].text.replace(/\n/g, ''));
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+    utterance.rate = .92;
+    utterance.onend = () => { if (ticket === playbackVersion) utterance = null; ended(); };
+    utterance.onerror = () => fail('裝置語音暫時無法使用，可以用「我來講」繼續共讀。');
+    try { deviceSpeech.speak(utterance); }
+    catch { fail('裝置語音暫時無法使用，可以用「我來講」繼續共讀。'); }
+    return;
+  }
+  const audioFailed = () => fail('這一頁的聲音暫時無法播放。點「聽故事」可以重試。');
+  audio.src = asset(activeBook, pageNumber, true);
+  audio.onerror = audioFailed;
+  audio.onended = () => { if (audio.ended) ended(); };
   audio.play().catch(error => {
-    if (error.name !== 'AbortError') fail();
+    if (error.name !== 'AbortError') audioFailed();
   });
 }
 
@@ -246,7 +266,7 @@ function goToPage(n) {
   else settled();
 }
 function closeBook() {
-  if (!activeBook) return;
+  if ($('#reader').hidden) return;
   parentMode();
   finishAnimation();
   audio.removeAttribute('src');
@@ -259,7 +279,9 @@ function closeBook() {
   if (lastTrigger === 'hero') $('#hero-read').focus({ preventScroll: true });
   else if (lastTrigger) $('#catalog a[href^="#read/' + lastTrigger + '/"]')?.focus({ preventScroll: true });
 }
-function route() {
+async function route() {
+  const visit = ++routeVersion;
+  const requestedHash = location.hash;
   const match = /^#read\/([a-z-]+)(?:\/(\d+))?$/.exec(location.hash);
   const book = match && books.get(match[1]);
   if (!book) {
@@ -267,16 +289,49 @@ function route() {
     if (location.hash === '#shelf') requestAnimationFrame(() => $('#shelf').scrollIntoView());
     return;
   }
-  const n = Math.max(1, Math.min(book.pages.length, Number(match[2]) || 1));
+  const n = Math.max(1, Math.min(book.pageCount, Number(match[2]) || 1));
   if (activeBook === book) { goToPage(n); return; }
   parentMode();
   finishAnimation();
-  activeBook = book;
-  pageNumber = n;
+  activeBook = null;
   document.title = book.title + '｜枕邊故事燈';
   $('#home').hidden = true;
   $('#reader').hidden = false;
   $('#reading-title').textContent = book.title;
+  const notice = $('#book-notice');
+  if (!book.pages) {
+    $('.reading-desk').hidden = true;
+    notice.hidden = false;
+    notice.textContent = '正在翻開繪本…';
+    try {
+      const response = await fetch('./books/' + book.id + '/book.json', { cache: 'no-cache' });
+      if (!response.ok) throw Error('Book could not be loaded');
+      const data = await response.json();
+      if (data.id !== book.id || data.pages.length !== book.pageCount) throw Error('Incomplete book');
+      book.pages = data.pages;
+    } catch {
+      if (visit !== routeVersion || location.hash !== requestedHash) return;
+      const retry = element('button', null, '重新載入');
+      retry.addEventListener('click', route);
+      notice.replaceChildren('這本繪本暫時連不上。', retry);
+      return;
+    }
+    if (visit !== routeVersion || location.hash !== requestedHash) return;
+  }
+  activeBook = book;
+  pageNumber = n;
+  notice.hidden = true;
+  $('.reading-desk').hidden = false;
+  $('#listen').disabled = false;
+  $('#listen-label').textContent = '聽故事';
+  $('#voice-note').textContent = '';
+  if (!book.hasNarration) {
+    const canReadAloud = Boolean(deviceSpeech && window.SpeechSynthesisUtterance);
+    $('#listen').disabled = !canReadAloud;
+    $('#listen-label').textContent = canReadAloud ? '裝置朗讀' : '待配音';
+    $('#voice-note').textContent = canReadAloud ? '本書旁白錄製中，可先用裝置的中文語音朗讀。' : '本書旁白錄製中，可以先親子共讀。';
+    if (canReadAloud) deviceSpeech.getVoices();
+  }
   drawPage();
   window.scrollTo(0, 0);
   $('#reading-title').focus({ preventScroll: true });
@@ -406,15 +461,14 @@ guide.addEventListener('click', event => {
 });
 window.addEventListener('pagehide', parentMode);
 document.addEventListener('visibilitychange', () => { if (document.hidden && listening) parentMode(); });
-window.addEventListener('hashchange', () => { if (books.size === bookList.length) route(); });
+window.addEventListener('hashchange', () => { if (books.size) route(); });
 
 async function loadLibrary() {
-  const all = await Promise.all(bookList.map(async item => {
-    const response = await fetch('./books/' + item.id + '/book.json', { cache: 'no-cache' });
-    if (!response.ok) throw Error('Book could not be loaded');
-    return response.json();
-  }));
-  for (const book of all) books.set(book.id, book);
+  const response = await fetch('./catalog.json', { cache: 'no-cache' });
+  if (!response.ok) throw Error('Shelf could not be loaded');
+  const catalog = await response.json();
+  if (!catalog.length) throw Error('Shelf is empty');
+  for (const book of catalog) books.set(book.id, book);
   drawShelf();
   route();
 }

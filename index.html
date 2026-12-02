@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#132924">
   <meta name="description" content="枕邊故事燈的原創繁體中文繪本。翻開一頁，聽台灣國語旁白，也可以關掉聲音，親自講給孩子聽。">
   <link rel="icon" href="./assets/lamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
   <title>枕邊故事燈｜睡前繪本書架</title>
-  <script src="./app.js?v=3" type="module"></script>
+  <script src="./app.js?v=4" type="module"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -50,7 +50,7 @@
       <section id="shelf" class="library" aria-labelledby="shelf-title"><div class="shell">
         <div class="shelf-heading"><div class="shelf-title"><svg class="ic"><use href="#i-shelf"/></svg><h2 id="shelf-title">故事書架</h2></div><span id="book-count" aria-live="polite"></span></div>
         <div class="filters" aria-label="篩選故事主題" role="group">
-          <button data-theme="全部" aria-pressed="true">全部</button><button data-theme="森林" aria-pressed="false">森林</button><button data-theme="海邊" aria-pressed="false">海邊</button><button data-theme="天空" aria-pressed="false">天空</button>
+          <button data-theme="全部" aria-pressed="true">全部</button><button data-theme="森林" aria-pressed="false">森林</button><button data-theme="海邊" aria-pressed="false">海邊</button><button data-theme="天空" aria-pressed="false">天空</button><button data-theme="小鎮" aria-pressed="false">小鎮</button>
         </div>
         <div id="catalog" class="catalog" aria-busy="true"><p class="load-note">正在打開書架…</p></div>
         <noscript>請開啟 JavaScript，以使用互動翻頁和語音朗讀。</noscript>
@@ -67,6 +67,7 @@
         <button type="button" class="display-toggle"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span>全螢幕</span></button>
       </div>
     </header>
+    <p id="book-notice" class="load-note" role="status" hidden></p>
     <div class="reading-desk">
       <div class="binding" id="binding" aria-label="故事圖文">
         <div class="leaf illustration"><img id="art" alt="" draggable="false"></div>
@@ -74,7 +75,7 @@
       </div>
       <div class="reader-controls">
         <div class="paging"><button id="prev" class="turn-button" aria-label="上一頁"><svg class="ic"><use href="#i-left"/></svg></button><span id="page-status" aria-live="polite" aria-atomic="true"><span class="page-word">第 </span><span id="page-numbers"></span><span class="page-word"> 頁</span></span><button id="next" class="turn-button" aria-label="下一頁"><svg class="ic"><use href="#i-right"/></svg></button></div>
-        <div class="modes" role="group" aria-label="閱讀模式"><button id="listen" aria-pressed="false"><svg class="ic"><use href="#i-audio"/></svg>聽故事</button><button id="parent" aria-pressed="true"><svg class="ic"><use href="#i-book"/></svg>我來講</button></div>
+        <div class="modes" role="group" aria-label="閱讀模式"><button id="listen" aria-pressed="false"><svg class="ic"><use href="#i-audio"/></svg><span id="listen-label">聽故事</span></button><button id="parent" aria-pressed="true"><svg class="ic"><use href="#i-book"/></svg>我來講</button></div>
         <div class="turn-speed" role="radiogroup" aria-labelledby="turn-speed-label">
           <span id="turn-speed-label">翻頁速度</span>
           <div class="speed-options">
@@ -84,6 +85,7 @@
           </div>
         </div>
         <p id="audio-message" role="status"></p>
+        <p id="voice-note"></p>
         <div id="book-end" hidden><p>晚安，明天再讀一本。</p><a href="#shelf">合上繪本，回到書架</a></div>
       </div>
     </div>

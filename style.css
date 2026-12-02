@@ -92,6 +92,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .reader-help .ic { width: 23px; height: 23px; }
 .reader-tools { justify-self: end; display: flex; align-items: center; gap: 7px; }
 .reading-desk { max-width: var(--desk-limit, 1250px); margin: 0 auto; padding: clamp(8px, 2vh, 24px) clamp(22px, 5vw, 80px) 15px; }
+#book-notice { margin: 4rem auto; padding-inline: 1rem; text-align: center; color: var(--cream); }
+#book-notice button { color: var(--honey); }
 .binding { position: relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0 auto; width: min(100%, max(500px, calc((100svh - var(--reader-space, 220px)) * 2))); aspect-ratio: 2; background: #f6ecd4; border-radius: 5px 7px 7px 5px; box-shadow: 0 2px #a89b79, 0 3px #e4daba, 0 5px #b7aa88, 0 7px #50492f, 0 12px 33px #071c1480; perspective: 1900px; isolation: isolate; touch-action: pan-y pinch-zoom; }
 .leaf { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .leaf.illustration { background: #ece3c9; border-radius: 4px 0 0 4px; }
@@ -128,6 +130,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .modes { display: inline-flex; padding: 3px; background: #0e241e; border: 1px solid #b2bda25c; border-radius: 24px; }
 .modes button { border: 0; background: transparent; color: #e3e4d2; gap: 5px; padding: 8px 14px; min-height: 37px; border-radius: 20px; font-size: .92rem; }
 .modes button[aria-pressed=true] { background: #ead6a8; color: #21382c; font-weight: 650; }
+.modes button:disabled { color: #b8c2b4; }
 .turn-speed, .speed-options { display: inline-flex; align-items: center; }
 .turn-speed { gap: 8px; color: #e3e4d2; font-size: .9rem; white-space: nowrap; }
 .speed-options { gap: 2px; }
@@ -139,9 +142,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) {
   .speed-options label:hover span { background: #ffffff13; }
 }
-#audio-message, #book-end { flex-basis: 100%; margin: 0; }
-#audio-message:empty { display: none; }
+#audio-message, #voice-note, #book-end { flex-basis: 100%; margin: 0; }
+#audio-message:empty, #voice-note:empty { display: none; }
 #audio-message { color: #ffe0a5; font-size: .92rem; }
+#voice-note { color: #c8d0bd; font-size: .875rem; line-height: 1.6; }
 #book-end p { margin: 4px 0 8px; font-family: var(--serif); letter-spacing: .08em; }
 #book-end a { font-size: .9rem; color: var(--honey); text-decoration: underline; text-underline-offset: .22em; }
 #guide { border: 1px solid #c9bfa5; border-radius: 13px; background: #faf5e7; color: var(--ink); box-shadow: 0 20px 75px #0a191074; width: min(460px, calc(100% - 32px)); padding: 30px clamp(23px, 6vw, 37px); }

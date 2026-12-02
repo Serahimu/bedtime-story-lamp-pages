@@ -1,0 +1,302 @@
+[
+  {
+    "id": "lantern-rabbit",
+    "title": "小兔替月亮點燈",
+    "blurb": "一朵雲把月亮收了起來。小兔提著銅燈去找它，卻先聽見溪邊一聲小小的「等一下」。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 154.6,
+    "hasNarration": true
+  },
+  {
+    "id": "blue-stool",
+    "title": "會點頭的藍板凳",
+    "blurb": "小禾坐下等星星，藍板凳卻忙著點頭。她和阿公帶著一隻紅襪、一支粉筆，找出凳腳底下的小祕密。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "pageCount": 16,
+    "readingSeconds": 135,
+    "hasNarration": false
+  },
+  {
+    "id": "hermit-door",
+    "title": "寄居蟹的小門簾",
+    "blurb": "新螺殼什麼都好，就是門口太亮。餅餅拿一條海草做門簾，才走三步，門簾卻把整個夜晚拉了過來。",
+    "age": "3–7 歲",
+    "theme": "海邊",
+    "pageCount": 16,
+    "readingSeconds": 125,
+    "hasNarration": false
+  },
+  {
+    "id": "cloud-tailor",
+    "title": "替雲補口袋",
+    "blurb": "一朵雲想把雨送到蘿蔔田，偏偏口袋破了。燕子阿絮拿出細針，邊飛邊試。",
+    "age": "3–7 歲",
+    "theme": "天空",
+    "pageCount": 16,
+    "readingSeconds": 119,
+    "hasNarration": false
+  },
+  {
+    "id": "moss-pockets",
+    "title": "刺蝟的苔蘚口袋",
+    "blurb": "刺蝟阿圓最愛蒐集小東西。那天，牠的口袋一跳一跳，竟然自己走進了草叢。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 127,
+    "hasNarration": false
+  },
+  {
+    "id": "tide-quilt",
+    "title": "海獺的浪花被",
+    "blurb": "小海獺想把三種海浪縫成一條被子。兩道花紋都有了，最後一道會是什麼聲音？",
+    "age": "3–7 歲",
+    "theme": "海邊",
+    "pageCount": 16,
+    "readingSeconds": 166.8,
+    "hasNarration": true
+  },
+  {
+    "id": "sock-theater",
+    "title": "襪子戲院的最後一排",
+    "blurb": "朵朵的襪子布偶正在爬山，臺下卻只有很小的鼓聲。她掀開布幕，去找最後一排的鼓手。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "pageCount": 16,
+    "readingSeconds": 134,
+    "hasNarration": false
+  },
+  {
+    "id": "maple-door",
+    "title": "楓葉門上的小洞",
+    "blurb": "田鼠米米用楓葉做了一扇門，門中央卻有個小洞。夜霧一起，洞外傳來細細的敲門聲。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 122,
+    "hasNarration": false
+  },
+  {
+    "id": "kite-whistle",
+    "title": "風箏尾巴上的口哨",
+    "blurb": "紙風箏飛得又高又穩，尾巴上的竹哨卻悶聲不響。小荷和弟弟跟著河岸的草找答案。",
+    "age": "3–7 歲",
+    "theme": "天空",
+    "pageCount": 16,
+    "readingSeconds": 129,
+    "hasNarration": false
+  },
+  {
+    "id": "whale-hum",
+    "title": "鯨魚哼錯的那個音",
+    "blurb": "小鯨魚想唱外婆的晚安歌，最後一個音卻老是往上飄。石拱門後面，竟有誰把它唱了回來。",
+    "age": "3–7 歲",
+    "theme": "海邊",
+    "pageCount": 16,
+    "readingSeconds": 125,
+    "hasNarration": false
+  },
+  {
+    "id": "cloud-post",
+    "title": "雲朵郵差的最後一封信",
+    "blurb": "雲朵郵差的袋子裡，只剩一封畫著藍魚的信。天快黑了，那條魚住在哪裡呢？",
+    "age": "3–7 歲",
+    "theme": "天空",
+    "pageCount": 16,
+    "readingSeconds": 133.7,
+    "hasNarration": true
+  },
+  {
+    "id": "sand-letter",
+    "title": "退潮後的鉛筆",
+    "blurb": "佩佩撿到一支漂流木鉛筆，想畫海給阿公看。海浪先到了，她還能把畫帶回家嗎？",
+    "age": "3–7 歲",
+    "theme": "海邊",
+    "pageCount": 16,
+    "readingSeconds": 135,
+    "hasNarration": false
+  },
+  {
+    "id": "acorn-bakery",
+    "title": "橡實麵包店",
+    "blurb": "山雀想帶一個生日麵包回巢，圓麵包卻怎麼也抓不住。松鼠老闆把兩隻爪子都沾上了麵粉。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 124,
+    "hasNarration": false
+  },
+  {
+    "id": "bakery-morning",
+    "title": "麵包師留的一小團麵",
+    "blurb": "打烊前，麵包師留給小禾一小團麵。小禾想請整條巷子吃早餐，這麼小的一團，該怎麼分？",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "pageCount": 16,
+    "readingSeconds": 132,
+    "hasNarration": false
+  },
+  {
+    "id": "sleepy-comet",
+    "title": "想慢慢走的彗星",
+    "blurb": "彗星阿芒一直錯過花開。牠得想個辦法，陪一顆帶著花苞的小行星走一段路。",
+    "age": "3–7 歲",
+    "theme": "天空",
+    "pageCount": 16,
+    "readingSeconds": 128,
+    "hasNarration": false
+  },
+  {
+    "id": "sleepy-seed",
+    "title": "種子聽見了",
+    "blurb": "土裡的小種子想知道春天是什麼聲音。牠聽見鼴鼠的爪子、雨點，還有一聲很輕很輕的喀。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 135.0,
+    "hasNarration": true
+  },
+  {
+    "id": "puffin-scarf",
+    "title": "海鸚的長圍巾",
+    "blurb": "小海鸚弄破了姊姊的長圍巾。島上找不到一模一樣的藍毛線，牠只好去找今天的顏色。",
+    "age": "3–7 歲",
+    "theme": "海邊",
+    "pageCount": 16,
+    "readingSeconds": 130,
+    "hasNarration": false
+  },
+  {
+    "id": "window-cinema",
+    "title": "巷子裡的影子戲",
+    "blurb": "巷尾的貓總是來去匆匆，阿嬤還沒看清楚就走了。阿澄用紙板和手電筒，想出一場窗邊的貓咪戲。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "pageCount": 16,
+    "readingSeconds": 135,
+    "hasNarration": false
+  },
+  {
+    "id": "badger-bell",
+    "title": "獾奶奶的風鈴",
+    "blurb": "獾奶奶今天說話沙沙的。小棠想用一只茶杯和一段竹子，替奶奶做出聽得見的晚安。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 127,
+    "hasNarration": false
+  },
+  {
+    "id": "rooftop-rain",
+    "title": "屋頂的第一滴雨",
+    "blurb": "紅瓦上落下第一滴雨。窗裡的阿沐拿出一艘紙船，等著看它第一次開船。",
+    "age": "3–7 歲",
+    "theme": "天空",
+    "pageCount": 16,
+    "readingSeconds": 132,
+    "hasNarration": false
+  },
+  {
+    "id": "star-train",
+    "title": "晚安，星星小火車",
+    "blurb": "一顆還不會發光的小星星，怎麼讓末班火車聽見自己？田鼠米米在草叢邊慢了下來。",
+    "age": "3–7 歲",
+    "theme": "天空",
+    "pageCount": 16,
+    "readingSeconds": 154.3,
+    "hasNarration": true
+  },
+  {
+    "id": "jellyfish-moon",
+    "title": "水母的小月亮",
+    "blurb": "小水母的傘裡亮著一彎銀光。牠想把月亮帶給住在岩棚下的朋友，游進陰影以後，銀光卻不見了。",
+    "age": "3–7 歲",
+    "theme": "海邊",
+    "pageCount": 16,
+    "readingSeconds": 129,
+    "hasNarration": false
+  },
+  {
+    "id": "moth-thread",
+    "title": "飛蛾的銀線",
+    "blurb": "月光下，一條銀線飄到了小蛾的腳邊。牠的任務，是帶著線越過長滿薄荷的小水溝。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 126,
+    "hasNarration": false
+  },
+  {
+    "id": "button-bus",
+    "title": "鈕扣公車到站了",
+    "blurb": "小安開著鈕扣公車，把掉落的扣子送回衣服身上。最後一顆透明鈕扣，找得到自己的站嗎？",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "pageCount": 16,
+    "readingSeconds": 137,
+    "hasNarration": false
+  },
+  {
+    "id": "seaglass-shop",
+    "title": "海玻璃交換舖",
+    "blurb": "磨圓的海玻璃有各種顏色，小章魚的店裡卻只剩一塊琥珀色。兩個客人都想要，它該給誰呢？",
+    "age": "3–7 歲",
+    "theme": "海邊",
+    "pageCount": 16,
+    "readingSeconds": 134,
+    "hasNarration": false
+  },
+  {
+    "id": "hedge-orchestra",
+    "title": "樹籬裡的晚安樂隊",
+    "blurb": "蟋蟀和樹蛙都準備好開演了。蝸牛試遍所有樂器，卻發現今晚缺的，剛好是一小段安靜。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 127,
+    "hasNarration": false
+  },
+  {
+    "id": "turtle-map",
+    "title": "海龜的回家地圖",
+    "blurb": "阿青記得回家要經過一塊扁石頭。今天石頭卻自己游走了，小海龜得重新找出認路的辦法。",
+    "age": "3–7 歲",
+    "theme": "海邊",
+    "pageCount": 16,
+    "readingSeconds": 133,
+    "hasNarration": false
+  },
+  {
+    "id": "fern-umbrella",
+    "title": "蕨葉傘下的位子",
+    "blurb": "大雨裡，蕨葉傘下還有一個空位，可是小熊蜂走不過來。花栗鼠阿豆把傘下的朋友都叫了起來。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 132,
+    "hasNarration": false
+  },
+  {
+    "id": "lighthouse-break",
+    "title": "燈塔休息的晚上",
+    "blurb": "對岸的新塔接過了值夜班。老燈塔頭一回可以早睡，可是海風一動，牠又忍不住想站直。",
+    "age": "3–7 歲",
+    "theme": "海邊",
+    "pageCount": 16,
+    "readingSeconds": 133,
+    "hasNarration": false
+  },
+  {
+    "id": "woodpecker-window",
+    "title": "啄木鳥忘了敲的窗",
+    "blurb": "小斑替爸爸挨家敲窗，收下林子裡最開心的事。口袋卻還剩一顆白石頭，究竟漏了哪一家？",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "pageCount": 16,
+    "readingSeconds": 136,
+    "hasNarration": false
+  }
+]
