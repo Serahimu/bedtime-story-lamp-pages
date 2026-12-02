@@ -6,7 +6,8 @@ const binding = $('#binding');
 const leftLeaf = binding.querySelector('.illustration');
 const rightLeaf = binding.querySelector('.writing');
 const storyArt = $('#art');
-const storyFrame = $('.page-frame');
+const jacketSpread = binding.querySelector('.jacket-spread');
+const jacketNotes = binding.querySelector('.jacket-notes');
 const guide = $('#guide');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 640px)');
@@ -174,7 +175,7 @@ function startVoice() {
   if (pageNumber === activeBook.pageCount + 1) {
     if (!continuous || !nextBook) { parentMode(); return; }
     const ticket = playbackVersion;
-    const jackets = binding.querySelectorAll(':scope > .jacket-leaf .jacket-image');
+    const jackets = jacketSpread.querySelectorAll('.jacket-image');
     Promise.allSettled([...jackets].map(img => img.decode?.())).then(() => {
       if (ticket === playbackVersion && listening && continuous) scheduleNextPage();
     });
@@ -250,27 +251,33 @@ function jacketUrl(book, back = false) {
   return './books/' + book.id + '/' + (back ? 'back-cover.webp' : 'front-cover.webp');
 }
 function coverLeaf(book, back = false) {
+  const panel = element(back ? 'div' : 'button', back ? 'jacket-panel' : 'jacket-panel open-jacket');
+  const url = jacketUrl(book, back);
+  panel.style.setProperty('--jacket-art', 'url("' + url + '")');
+  if (!back) {
+    panel.type = 'button';
+    panel.setAttribute('aria-label', '翻開《' + book.title + '》');
+    panel.style.backgroundImage = 'url("./books/' + book.id + '/thumbnail.webp?v=5")';
+  }
   const img = element('img', 'jacket-image');
-  img.src = jacketUrl(book, back);
+  img.src = url;
   img.draggable = false;
   img.alt = back ? ('《' + book.title + '》封底。' + (book.backCoverAlt || '')) : ('《' + book.title + '》封面');
-  if (back) return img;
-  const button = element('button', 'open-jacket');
-  button.type = 'button';
-  button.setAttribute('aria-label', '翻開《' + book.title + '》');
-  button.style.backgroundImage = 'url("./books/' + book.id + '/thumbnail.webp?v=5")';
-  button.append(img);
-  return button;
+  panel.append(img);
+  return panel;
 }
 function drawPage() {
   const last = activeBook.pageCount;
   const spread = spreadAt(activeBook, pageNumber);
+  const isStory = spread === 'story';
   binding.dataset.spread = spread;
   rememberPosition();
   nextBook = spread === 'back' ? pickNextBook(activeBook) : null;
-  leftLeaf.classList.toggle('jacket-leaf', spread !== 'story');
-  rightLeaf.classList.toggle('jacket-leaf', spread !== 'story');
-  rightLeaf.hidden = spread === 'cover';
+  jacketSpread.hidden = isStory;
+  jacketNotes.hidden = isStory;
+  // The first page stays in the grid under the jackets so the book keeps its printed size.
+  const page = activeBook.pages[isStory ? pageNumber - 1 : 0];
+  $('#page-text').replaceChildren(...storyParagraphs(page));
   const bookmark = remembered(activeBook);
   const resume = $('#resume-page');
   resume.hidden = spread !== 'cover' || !bookmark;
@@ -280,21 +287,17 @@ function drawPage() {
   $('#prev').disabled = pageNumber === 0;
   $('#next').disabled = false;
   $('#next').setAttribute('aria-label', nextBook ? '翻開下一本《' + nextBook.title + '》' : '下一頁');
-  if (spread === 'story') {
-    const page = activeBook.pages[pageNumber - 1];
-    if (storyArt.parentNode !== leftLeaf) leftLeaf.replaceChildren(storyArt);
-    if (storyFrame.parentNode !== rightLeaf) rightLeaf.replaceChildren(storyFrame);
+  if (isStory) {
     storyArt.src = asset(activeBook, pageNumber);
     storyArt.alt = page.alt;
-    $('#page-text').replaceChildren(...storyParagraphs(page));
     $('#folio').textContent = String(pageNumber).padStart(2, '0');
     $('#page-numbers').textContent = pageNumber + ' / ' + last;
   } else {
-    leftLeaf.replaceChildren(coverLeaf(activeBook, spread === 'back'));
-    rightLeaf.replaceChildren();
+    jacketSpread.replaceChildren(coverLeaf(activeBook, spread === 'back'));
+    jacketNotes.querySelector('.jacket-blurb').textContent = (nextBook || activeBook).blurb;
     $('#page-numbers').textContent = spread === 'cover' ? '封面' : '封底';
     if (nextBook) {
-      rightLeaf.append(coverLeaf(nextBook));
+      jacketSpread.append(coverLeaf(nextBook));
       $('#next-title').textContent = '下一本《' + nextBook.title + '》';
       loadBook(nextBook).catch(() => { /* A click can retry the prefetch. */ });
     }
@@ -307,9 +310,10 @@ function drawPage() {
     new Image().src = jacketUrl(pickNextBook(activeBook));
   }
 }
-function copyLeaf(selector) {
-  const copy = binding.querySelector(':scope > ' + selector).cloneNode(true);
-  for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
+function copyForTurn(node) {
+  const copy = node.cloneNode(true);
+  copy.removeAttribute('id');
+  for (const child of copy.querySelectorAll('[id]')) child.removeAttribute('id');
   copy.inert = true;
   return copy;
 }
@@ -337,7 +341,7 @@ function animateTurn(forward, oldArt, oldWords, onSettled) {
     under.append(forward ? oldArt : oldWords);
     front.append(forward ? oldWords : oldArt);
     const reverse = element('div', 'flip-face reverse');
-    reverse.append(copyLeaf(forward ? '.illustration' : '.writing'));
+    reverse.append(copyForTurn(forward ? leftLeaf : rightLeaf));
     sheet.append(front, reverse);
     binding.append(under);
   }
@@ -351,8 +355,12 @@ function animateTurn(forward, oldArt, oldWords, onSettled) {
   sheet.addEventListener('animationend', event => { if (event.target === sheet) done(); });
 }
 function captureJacket(forward) {
-  const leaf = binding.dataset.spread === 'cover' || !forward ? leftLeaf : rightLeaf;
-  return { rect: leaf.getBoundingClientRect(), copy: copyLeaf(leaf === leftLeaf ? '.illustration' : '.writing') };
+  let face = binding;
+  if (!narrow.matches) {
+    if (binding.dataset.spread === 'story') face = forward ? rightLeaf : leftLeaf;
+    else face = forward ? jacketSpread.lastElementChild : jacketSpread.firstElementChild;
+  }
+  return { rect: face.getBoundingClientRect(), copy: copyForTurn(face) };
 }
 function animateJacket(snapshot, forward, onSettled) {
   const rect = binding.getBoundingClientRect();
@@ -384,8 +392,8 @@ function goToPage(n, immediateVoice = false, book = activeBook) {
   const forward = changingBook || n > pageNumber || (book === nextBook && n === 1);
   const jacket = animate && (binding.dataset.spread !== 'story' || spreadAt(book, n) !== 'story');
   const snapshot = jacket && captureJacket(forward);
-  const oldArt = animate && !jacket && copyLeaf('.illustration');
-  const oldWords = animate && !jacket && copyLeaf('.writing');
+  const oldArt = animate && !jacket && copyForTurn(leftLeaf);
+  const oldWords = animate && !jacket && copyForTurn(rightLeaf);
   const focusedOnCover = binding.contains(document.activeElement);
   activeBook = book;
   pageNumber = n;
@@ -509,7 +517,6 @@ for (const button of document.querySelectorAll('.filters button')) {
 }
 $('#prev').addEventListener('click', () => turnBy(-1));
 $('#next').addEventListener('click', () => turnBy(1));
-$('#next-title').addEventListener('click', openNextBook);
 $('#resume-page').addEventListener('click', () => { if (activeBook) goToPage(remembered(activeBook)); });
 const continuousSwitch = $('#continuous');
 continuousSwitch.checked = continuous;
@@ -553,7 +560,7 @@ binding.addEventListener('pointerup', event => {
 });
 binding.addEventListener('pointercancel', () => { down = null; });
 binding.addEventListener('click', event => {
-  if (event.target.closest('.open-jacket') && (!swiped || event.detail === 0)) turnBy(1);
+  if (event.target.closest('.open-jacket, #next-title') && (!swiped || event.detail === 0)) turnBy(1);
 });
 
 function nativeFullscreen() {

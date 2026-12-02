@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#132924">
   <meta name="description" content="枕邊故事燈的原創繁體中文繪本。翻開一頁，聽台灣國語旁白，也可以關掉聲音，親自講給孩子聽。">
   <link rel="icon" href="./assets/lamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
   <title>枕邊故事燈｜睡前繪本書架</title>
-  <script src="./app.js?v=5" type="module"></script>
+  <script src="./app.js?v=6" type="module"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -72,8 +72,12 @@
       <div class="binding" id="binding" aria-label="故事圖文">
         <div class="leaf illustration"><img id="art" alt="" draggable="false"></div>
         <div class="leaf writing"><div class="page-frame"><svg class="page-motif ic" aria-hidden="true"><use href="#i-leaf"/></svg><div id="page-text" class="story-copy"></div><span id="folio" class="folio" aria-hidden="true"></span></div></div>
+        <div class="jacket-spread" hidden></div>
+        <div class="jacket-notes" hidden>
+          <div class="jacket-captions" id="jacket-captions" hidden><span>這本的封底</span><button type="button" id="next-title"></button></div>
+          <p class="jacket-blurb"></p>
+        </div>
       </div>
-      <div id="jacket-captions" hidden><span>這本的封底</span><button type="button" id="next-title"></button></div>
       <div class="reader-controls">
         <div class="paging"><button id="prev" class="turn-button" aria-label="上一頁"><svg class="ic"><use href="#i-left"/></svg></button><span id="page-status" aria-live="polite" aria-atomic="true"><span class="page-word">第 </span><span id="page-numbers"></span><span class="page-word"> 頁</span></span><button id="next" class="turn-button" aria-label="下一頁"><svg class="ic"><use href="#i-right"/></svg></button></div>
         <div class="modes" role="group" aria-label="閱讀模式"><button id="listen" aria-pressed="false"><svg class="ic"><use href="#i-audio"/></svg><span>AI 朗讀</span></button><button id="parent" aria-pressed="true"><svg class="ic"><use href="#i-book"/></svg>我來講</button></div>
