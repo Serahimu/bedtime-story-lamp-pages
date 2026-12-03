@@ -2785,14 +2785,14 @@
   {
     "id": "laughter-wrong-house",
     "title": "有一聲笑跑錯了家",
-    "blurb": "金金帶畫去給朋友看，隔壁忽然有一聲大笑。她把畫藏起來，後來才知道那聲笑是跟著另一張畫走的。",
+    "blurb": "晶晶帶畫去給朋友看，隔壁忽然有一聲大笑。她把畫藏起來，後來才知道那聲笑是跟著另一張畫走的。",
     "age": "3–7 歲",
     "theme": "小鎮",
     "artStyle": "敘事漫畫漸層",
     "storyType": "認識情緒",
     "pageCount": 16,
     "readingSeconds": 108,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2844,7 +2844,7 @@
     "storyType": "認識情緒",
     "pageCount": 16,
     "readingSeconds": 103,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2896,7 +2896,7 @@
     "storyType": "生活認知",
     "pageCount": 16,
     "readingSeconds": 98,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
