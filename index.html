@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#132924">
   <meta name="description" content="枕邊故事燈的原創繁體中文繪本。翻開一頁，聽台灣國語旁白，也可以關掉聲音，親自講給孩子聽。">
   <link rel="icon" href="./assets/lamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=15">
   <title>枕邊故事燈｜睡前繪本書架</title>
-  <script src="./app.js?v=12" type="module"></script>
+  <script src="./app.js?v=13" type="module"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -52,6 +52,8 @@
         <div class="shelf-filters" id="shelf-filters" role="group" aria-labelledby="story-type-label" hidden>
           <span class="filter-label" id="story-type-label">故事類型</span>
           <div class="filter-options"></div>
+          <label class="filter-label" for="art-style">插畫風格</label>
+          <select id="art-style" aria-controls="catalog"></select>
         </div>
         <div id="catalog" class="catalog" aria-busy="true"><p class="load-note">正在打開書架…</p></div>
         <noscript>請開啟 JavaScript，以使用互動翻頁和語音朗讀。</noscript>

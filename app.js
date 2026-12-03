@@ -2,6 +2,7 @@ const $ = selector => document.querySelector(selector);
 const books = new Map();
 let selectedStoryType = '';
 const filterBar = $('#shelf-filters');
+const artStyle = $('#art-style');
 const audio = $('#voice');
 const deviceSpeech = window.speechSynthesis;
 const binding = $('#binding');
@@ -111,13 +112,17 @@ function buildShelfFilters(catalog) {
     return button;
   });
   filterBar.querySelector('.filter-options').replaceChildren(...options);
+  const styles = new Set(catalog.map(book => book.artStyle).filter(Boolean));
+  artStyle.replaceChildren(new Option('全部風格', ''), ...[...styles].map(style => new Option(style, style)));
   filterBar.hidden = !available.size;
 }
 function drawShelf() {
   const catalog = $('#catalog');
   const { pauseMs, animationMs } = turnSpeeds[turnSpeed];
   const secondsBetweenPages = (pauseMs + (reduceMotion.matches ? 0 : animationMs)) / 1000;
-  const matches = [...books.values()].filter(book => !selectedStoryType || book.storyType === selectedStoryType);
+  const matches = [...books.values()].filter(book =>
+    (!selectedStoryType || book.storyType === selectedStoryType) &&
+    (!artStyle.value || book.artStyle === artStyle.value));
   for (const button of filterBar.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.value === selectedStoryType));
   }
@@ -151,6 +156,7 @@ function drawShelf() {
     link.append(element('h3', 'book-name', book.title), meta, element('p', 'book-blurb', book.blurb));
     return link;
   });
+  if (!cards.length) cards.push(element('p', 'load-note', '這組條件沒有符合的繪本。'));
   catalog.replaceChildren(...cards);
   catalog.setAttribute('aria-busy', 'false');
   $('#book-count').textContent = matches.length + ' 本繪本';
@@ -590,6 +596,7 @@ filterBar.addEventListener('click', event => {
   selectedStoryType = button.value;
   drawShelf();
 });
+artStyle.addEventListener('change', drawShelf);
 $('#prev').addEventListener('click', () => turnBy(-1));
 $('#next').addEventListener('click', () => turnBy(1));
 $('#resume-page').addEventListener('click', () => { if (activeBook) goToPage(remembered(activeBook)); });
@@ -725,7 +732,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && lis
 window.addEventListener('hashchange', () => { if (books.size) route(); });
 
 async function loadLibrary() {
-  const response = await fetch('./catalog.json?v=12', { cache: 'no-cache' });
+  const response = await fetch('./catalog.json?v=13', { cache: 'no-cache' });
   if (!response.ok) throw Error('Shelf could not be loaded');
   const catalog = await response.json();
   if (!catalog.length) throw Error('Shelf is empty');

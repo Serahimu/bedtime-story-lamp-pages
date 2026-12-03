@@ -1168,5 +1168,44 @@
     "readingSeconds": 97.3,
     "hasNarration": true,
     "hasZhuyin": true
+  },
+  {
+    "id": "graphite-stair",
+    "title": "在樓梯上畫海",
+    "blurb": "大雨打亂了阿禾的海邊計畫。一道留在樓梯轉角的光，讓她和阿拓做出一片摸得到的海。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "artStyle": "黑白素描藝術",
+    "storyType": "友善與合作",
+    "pageCount": 16,
+    "readingSeconds": 126,
+    "hasNarration": true,
+    "hasZhuyin": true
+  },
+  {
+    "id": "pomegranate-elevator",
+    "title": "石榴坐電梯",
+    "blurb": "一顆太大的石榴卡在果樹上。松鼠找來一個空籃，想幫石榴順順利利地到地面。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "artStyle": "細膩手繪童話",
+    "storyType": "生活認知",
+    "pageCount": 16,
+    "readingSeconds": 123,
+    "hasNarration": true,
+    "hasZhuyin": true
+  },
+  {
+    "id": "soup-hill",
+    "title": "湯匙繞過小山",
+    "blurb": "小澄不想把湯裡的南瓜攪散。她替湯匙找到一條過山的路，也替明天的自己放好餐具。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "artStyle": "日系柔軟粉彩",
+    "storyType": "生活秩序",
+    "pageCount": 16,
+    "readingSeconds": 119,
+    "hasNarration": true,
+    "hasZhuyin": true
   }
 ]

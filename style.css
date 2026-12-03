@@ -78,6 +78,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .filter-options button { min-height: 36px; padding: 5px 16px; border: 1px solid #c9ccbd; background: transparent; border-radius: 100px; font-size: .9rem; line-height: 1.4; white-space: nowrap; }
 .filter-options button[aria-pressed=true] { background: #345347; border-color: #345347; color: #fffaf0; }
 .filter-options button:hover:not([aria-pressed=true]) { background: #e8ecdd; }
+#art-style { justify-self: start; max-width: 100%; min-height: 36px; padding: 5px 27px 5px 14px; border: 1px solid #c9ccbd; border-radius: 100px; background-color: #fffaf0; color: inherit; font: inherit; font-size: .9rem; }
 .catalog { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(14px, 2.1vw, 33px); align-items: start; }
 .book-card { display: flex; flex-direction: column; min-width: 0; }
 .book-cover { position: relative; isolation: isolate; aspect-ratio: 4/5; overflow: hidden; background: #c6bea5; border-radius: 2px 6px 6px 2px; box-shadow: 1px 2px 1px #765e4030, 3px 5px 8px #3c351d25, inset -2px 0 #fff7; transition: transform .22s ease, box-shadow .22s ease; }
@@ -227,6 +228,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .filter-label { min-height: 0; }
   .filter-options { gap: 5px; }
   .filter-options button { min-height: 40px; padding-inline: 11px; }
+  #art-style { min-height: 40px; }
   .catalog { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 23px 16px; }
   .book-category { margin-top: 9px; }
   .book-name { font-size: 1.1rem; }
