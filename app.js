@@ -3,6 +3,7 @@ const books = new Map();
 let selectedStoryType = '';
 const filterBar = $('#shelf-filters');
 const artStyle = $('#art-style');
+const seriesFilter = $('#series-filter');
 const audio = $('#voice');
 const deviceSpeech = window.speechSynthesis;
 const binding = $('#binding');
@@ -73,9 +74,18 @@ function linkTo(book, n = 0) {
   const position = n === 0 ? 'cover' : n === book.pageCount + 1 ? 'back' : n;
   return '#read/' + book.id + '/' + position;
 }
+function episodeLabel(book) {
+  return 'EP' + String(book.episode).padStart(2, '0');
+}
+function readingTitle(book) {
+  return book.series ? episodeLabel(book) + ' ' + book.title : book.title;
+}
 
 function pickNextBook(current) {
   const shelf = [...books.values()];
+  if (current.series) {
+    return shelf.find(book => book.series === current.series && book.episode === current.episode + 1);
+  }
   const unread = shelf.find(book => book !== current && !(progress[book.id] >= 1));
   return unread || shelf[(shelf.indexOf(current) + 1) % shelf.length];
 }
@@ -114,6 +124,8 @@ function buildShelfFilters(catalog) {
   filterBar.querySelector('.filter-options').replaceChildren(...options);
   const styles = new Set(catalog.map(book => book.artStyle).filter(Boolean));
   artStyle.replaceChildren(new Option('全部風格', ''), ...[...styles].map(style => new Option(style, style)));
+  const series = new Set(catalog.map(book => book.series).filter(Boolean));
+  seriesFilter.replaceChildren(new Option('全部繪本', ''), ...[...series].map(name => new Option(name, name)));
   filterBar.hidden = !available.size;
 }
 function drawShelf() {
@@ -122,7 +134,8 @@ function drawShelf() {
   const secondsBetweenPages = (pauseMs + (reduceMotion.matches ? 0 : animationMs)) / 1000;
   const matches = [...books.values()].filter(book =>
     (!selectedStoryType || book.storyType === selectedStoryType) &&
-    (!artStyle.value || book.artStyle === artStyle.value));
+    (!artStyle.value || book.artStyle === artStyle.value) &&
+    (!seriesFilter.value || book.series === seriesFilter.value));
   for (const button of filterBar.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.value === selectedStoryType));
   }
@@ -130,7 +143,7 @@ function drawShelf() {
     const n = remembered(book);
     const link = element('a', 'book-card');
     link.href = linkTo(book);
-    link.setAttribute('aria-label', '翻開《' + book.title + '》');
+    link.setAttribute('aria-label', '翻開《' + readingTitle(book) + '》');
     const frame = element('div', 'book-cover');
     const img = element('img');
     img.loading = 'lazy';
@@ -147,8 +160,9 @@ function drawShelf() {
     const minutes = Math.max(1, Math.round((book.readingSeconds + (book.pageCount - 1) * secondsBetweenPages) / 60));
     meta.append(icon('time'), '約 ' + minutes + ' 分鐘', element('span', 'dot', '·'), book.age);
     link.append(frame);
-    if (book.storyType) {
-      const category = element('span', 'book-category', book.storyType);
+    if (book.storyType || book.series) {
+      const category = element('span', 'book-category',
+        book.series ? book.series + ' · ' + episodeLabel(book) : book.storyType);
       category.id = 'category-' + book.id;
       link.setAttribute('aria-describedby', category.id);
       link.append(category);
@@ -352,6 +366,8 @@ function drawPage() {
   binding.dataset.spread = spread;
   rememberPosition();
   nextBook = spread === 'back' ? pickNextBook(activeBook) : null;
+  const isSeriesEnd = spread === 'back' && !nextBook;
+  binding.toggleAttribute('data-series-end', isSeriesEnd);
   jacketSpread.hidden = isStory;
   jacketNotes.hidden = isStory;
   // The first page stays in the grid under the jackets so the book keeps its printed size.
@@ -362,10 +378,12 @@ function drawPage() {
   resume.hidden = spread !== 'cover' || !bookmark;
   if (!resume.hidden) resume.textContent = '從書籤繼續 · 第 ' + bookmark + ' 頁';
   $('#jacket-captions').hidden = spread !== 'back';
+  $('#jacket-captions > span').textContent = isSeriesEnd ? '系列完' : '這本的封底';
+  $('#next-title').hidden = !nextBook;
   $('#page-status').classList.toggle('cover-status', spread !== 'story');
   $('#prev').disabled = pageNumber === 0;
-  $('#next').disabled = false;
-  $('#next').setAttribute('aria-label', nextBook ? '翻開下一本《' + nextBook.title + '》' : '下一頁');
+  $('#next').disabled = isSeriesEnd;
+  $('#next').setAttribute('aria-label', nextBook ? '翻開下一本《' + readingTitle(nextBook) + '》' : '下一頁');
   if (isStory) {
     storyArt.src = asset(activeBook, pageNumber);
     storyArt.alt = page.alt;
@@ -377,7 +395,7 @@ function drawPage() {
     $('#page-numbers').textContent = spread === 'cover' ? '封面' : '封底';
     if (nextBook) {
       jacketSpread.append(coverLeaf(nextBook));
-      $('#next-title').textContent = '下一本《' + nextBook.title + '》';
+      $('#next-title').textContent = '下一本《' + readingTitle(nextBook) + '》';
       loadBook(nextBook).catch(() => { /* A click can retry the prefetch. */ });
     }
   }
@@ -386,7 +404,8 @@ function drawPage() {
   }
   if (pageNumber === last) {
     new Image().src = jacketUrl(activeBook, true);
-    new Image().src = jacketUrl(pickNextBook(activeBook));
+    const following = pickNextBook(activeBook);
+    if (following) new Image().src = jacketUrl(following);
   }
 }
 function copyForTurn(node) {
@@ -511,8 +530,8 @@ function turnBy(delta) {
   else goToPage(pageNumber + delta);
 }
 function configureBook() {
-  document.title = activeBook.title + '｜枕邊故事燈';
-  $('#reading-title').textContent = activeBook.title;
+  document.title = readingTitle(activeBook) + '｜枕邊故事燈';
+  $('#reading-title').textContent = readingTitle(activeBook);
   textMode.hidden = !activeBook.hasZhuyin;
   binding.toggleAttribute('data-annotated', activeBook.hasZhuyin);
   $('#reader').classList.toggle('with-zhuyin', activeBook.hasZhuyin && showZhuyin);
@@ -546,8 +565,16 @@ async function route() {
   const match = /^#read\/([a-z-]+)(?:\/(cover|back|\d+))?$/.exec(location.hash);
   const book = match && books.get(match[1]);
   if (!book) {
+    const series = [...seriesFilter.options].find(option =>
+      option.value && requestedHash === '#series/' + encodeURIComponent(option.value));
+    if (series) {
+      seriesFilter.value = series.value;
+      selectedStoryType = '';
+      artStyle.value = '';
+      if ($('#reader').hidden) drawShelf();
+    }
     closeBook();
-    if (location.hash === '#shelf') requestAnimationFrame(() => $('#shelf').scrollIntoView());
+    if (series || requestedHash === '#shelf') requestAnimationFrame(() => $('#shelf').scrollIntoView());
     return;
   }
   const n = match[2] === 'back' ? book.pageCount + 1 : Math.min(book.pageCount + 1, Number(match[2]) || 0);
@@ -555,10 +582,10 @@ async function route() {
   parentMode();
   finishAnimation();
   activeBook = null;
-  document.title = book.title + '｜枕邊故事燈';
+  document.title = readingTitle(book) + '｜枕邊故事燈';
   $('#home').hidden = true;
   $('#reader').hidden = false;
-  $('#reading-title').textContent = book.title;
+  $('#reading-title').textContent = readingTitle(book);
   const notice = $('#book-notice');
   if (!book.pages) {
     $('.reading-desk').hidden = true;
@@ -597,6 +624,7 @@ filterBar.addEventListener('click', event => {
   drawShelf();
 });
 artStyle.addEventListener('change', drawShelf);
+seriesFilter.addEventListener('change', drawShelf);
 $('#prev').addEventListener('click', () => turnBy(-1));
 $('#next').addEventListener('click', () => turnBy(1));
 $('#resume-page').addEventListener('click', () => { if (activeBook) goToPage(remembered(activeBook)); });
@@ -732,7 +760,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && lis
 window.addEventListener('hashchange', () => { if (books.size) route(); });
 
 async function loadLibrary() {
-  const response = await fetch('./catalog.json?v=13', { cache: 'no-cache' });
+  const response = await fetch('./catalog.json?v=14', { cache: 'no-cache' });
   if (!response.ok) throw Error('Shelf could not be loaded');
   const catalog = await response.json();
   if (!catalog.length) throw Error('Shelf is empty');
