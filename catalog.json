@@ -1207,5 +1207,83 @@
     "readingSeconds": 119,
     "hasNarration": true,
     "hasZhuyin": true
+  },
+  {
+    "id": "yellow-wheel",
+    "title": "黃色那一輪",
+    "blurb": "小隅想用自己推的小推車送書。四個輪子裡，黃色那輪總害車拐彎，地上的痕跡也許能告訴他原因。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "artStyle": "經典復古平面",
+    "storyType": "動手解難",
+    "pageCount": 16,
+    "readingSeconds": 121,
+    "hasNarration": true,
+    "hasZhuyin": true
+  },
+  {
+    "id": "rice-field-clouds",
+    "title": "田埂上的雲羊",
+    "blurb": "阿蕙聽見水田裡傳來羊叫。一隻掉到田埂上的雲羊，得等到稻田冒出晚霧，才找得到回家的路。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "artStyle": "鄉村超現實童話",
+    "storyType": "友善與合作",
+    "pageCount": 16,
+    "readingSeconds": 131,
+    "hasNarration": true,
+    "hasZhuyin": true
+  },
+  {
+    "id": "dragon-hat",
+    "title": "公車上有條龍",
+    "blurb": "小豆戴著自己做的龍帽上公車。每次車門打開，他都想把帽子藏一下，直到他看見另一位戴大帽子的乘客。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "artStyle": "敘事漫畫漸層",
+    "storyType": "認識情緒",
+    "pageCount": 16,
+    "readingSeconds": 123,
+    "hasNarration": true,
+    "hasZhuyin": true
+  },
+  {
+    "id": "mismatched-roof",
+    "title": "缺角的藍屋頂",
+    "blurb": "街坊合做一張街景圖，每個人的屋頂都長得不一樣。小宜的藍紙少了一角，正好能替一棵樹留個位置。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "artStyle": "歐洲稚拙藝術",
+    "storyType": "友善與合作",
+    "pageCount": 16,
+    "readingSeconds": 126,
+    "hasNarration": true,
+    "hasZhuyin": true
+  },
+  {
+    "id": "moss-borrows-softness",
+    "title": "青苔，請借我一點軟",
+    "blurb": "小穿山甲在林間收集各種腳步聲，卻遇到一塊怎麼踩都只會輕輕下陷的青苔。",
+    "age": "3–7 歲",
+    "theme": "森林",
+    "artStyle": "夢幻半立體森林",
+    "storyType": "探索自然",
+    "pageCount": 16,
+    "readingSeconds": 128,
+    "hasNarration": true,
+    "hasZhuyin": true
+  },
+  {
+    "id": "orange-between",
+    "title": "留給橘色一個位置",
+    "blurb": "畫上已經擠滿了圖形，橘色的角卻總想往外跑。幾塊不同顏色的圖形挪了位置，發現空白也能是畫的一部分。",
+    "age": "3–7 歲",
+    "theme": "小鎮",
+    "artStyle": "現代抽象平面",
+    "storyType": "認識情緒",
+    "pageCount": 16,
+    "readingSeconds": 112,
+    "hasNarration": true,
+    "hasZhuyin": true
   }
 ]
