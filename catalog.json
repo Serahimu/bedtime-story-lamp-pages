@@ -2298,7 +2298,7 @@
     "storyType": "動手解難",
     "pageCount": 16,
     "readingSeconds": 109,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2324,7 +2324,7 @@
     "storyType": "探索自然",
     "pageCount": 16,
     "readingSeconds": 96,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2350,7 +2350,7 @@
     "storyType": "認識情緒",
     "pageCount": 16,
     "readingSeconds": 81,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2441,7 +2441,7 @@
     "storyType": "友善與合作",
     "pageCount": 16,
     "readingSeconds": 109,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2519,7 +2519,7 @@
     "storyType": "生活認知",
     "pageCount": 16,
     "readingSeconds": 107,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2688,7 +2688,7 @@
     "storyType": "友善與合作",
     "pageCount": 16,
     "readingSeconds": 106,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2870,7 +2870,7 @@
     "storyType": "探索自然",
     "pageCount": 16,
     "readingSeconds": 97,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -3468,7 +3468,7 @@
     "storyType": "認識情緒",
     "pageCount": 16,
     "readingSeconds": 88,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -3845,7 +3845,7 @@
     "storyType": "生活秩序",
     "pageCount": 16,
     "readingSeconds": 77,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
