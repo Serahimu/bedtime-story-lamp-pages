@@ -3429,7 +3429,7 @@
     "storyType": "探索自然",
     "pageCount": 16,
     "readingSeconds": 98,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -3533,7 +3533,7 @@
     "storyType": "生活秩序",
     "pageCount": 16,
     "readingSeconds": 102,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -3598,7 +3598,7 @@
     "storyType": "認識情緒",
     "pageCount": 16,
     "readingSeconds": 93,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
