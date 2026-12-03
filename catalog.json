@@ -2480,7 +2480,7 @@
     "storyType": "生活認知",
     "pageCount": 16,
     "readingSeconds": 85,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2545,7 +2545,7 @@
     "storyType": "生活認知",
     "pageCount": 16,
     "readingSeconds": 96,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2649,7 +2649,7 @@
     "storyType": "友善與合作",
     "pageCount": 16,
     "readingSeconds": 89,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -3195,7 +3195,7 @@
     "storyType": "探索自然",
     "pageCount": 16,
     "readingSeconds": 88,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -3715,7 +3715,7 @@
     "storyType": "生活認知",
     "pageCount": 16,
     "readingSeconds": 108,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -4001,7 +4001,7 @@
     "storyType": "生活認知",
     "pageCount": 16,
     "readingSeconds": 91,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
