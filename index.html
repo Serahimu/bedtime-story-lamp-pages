@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#132924">
   <meta name="description" content="枕邊故事燈的原創繁體中文繪本。翻開一頁，聽台灣國語旁白，也可以關掉聲音，親自講給孩子聽。">
   <link rel="icon" href="./assets/lamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=17">
+  <link rel="stylesheet" href="./style.css?v=18">
   <title>枕邊故事燈｜睡前繪本書架</title>
-  <script src="./app.js?v=15" type="module"></script>
+  <script src="./app.js?v=16" type="module"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -78,6 +78,14 @@
         <label><input type="radio" name="text-mode" value="on" checked><span>有注音</span></label>
         <label><input type="radio" name="text-mode" value="off"><span>無注音</span></label>
       </div>
+      <div class="reading-status">
+        <p id="reading-progress" hidden><span id="reading-progress-value"></span><span id="reading-stop-note" role="status"></span></p>
+        <div class="playback-actions" id="playback-actions" role="group" aria-label="朗讀控制" hidden>
+          <button type="button" id="pause-reading">暫停</button>
+          <button type="button" id="stop-reading">停止</button>
+        </div>
+        <p id="audio-message" role="status"></p>
+      </div>
       <div class="binding" id="binding" aria-label="故事圖文">
         <div class="leaf illustration"><img id="art" alt="" draggable="false"></div>
         <div class="leaf writing"><div class="page-frame"><svg class="page-motif ic" aria-hidden="true"><use href="#i-leaf"/></svg><div id="page-text" class="story-copy"></div><span id="folio" class="folio" aria-hidden="true"></span></div></div>
@@ -90,7 +98,28 @@
       <div class="reader-controls">
         <div class="paging"><button id="prev" class="turn-button" aria-label="上一頁"><svg class="ic"><use href="#i-left"/></svg></button><span id="page-status" aria-live="polite" aria-atomic="true"><span class="page-word">第 </span><span id="page-numbers"></span><span class="page-word"> 頁</span></span><button id="next" class="turn-button" aria-label="下一頁"><svg class="ic"><use href="#i-right"/></svg></button></div>
         <div class="modes" role="group" aria-label="閱讀模式"><button id="listen" aria-pressed="false"><svg class="ic"><use href="#i-audio"/></svg><span>AI 朗讀</span></button><button id="parent" aria-pressed="true"><svg class="ic"><use href="#i-book"/></svg>我來講</button></div>
-        <label class="continuous-control"><input type="checkbox" role="switch" id="continuous" checked><span class="switch-track" aria-hidden="true"></span>無限讀書</label>
+        <div class="continuous-settings">
+          <label class="continuous-control"><input type="checkbox" role="switch" id="continuous" aria-controls="reading-limit" checked><span class="switch-track" aria-hidden="true"></span>無限讀書</label>
+          <div class="reading-limit" id="reading-limit">
+            <label for="stop-mode">停止條件</label>
+            <select id="stop-mode">
+              <option value="none">不限</option>
+              <option value="books">讀幾本</option>
+              <option value="minutes">讀多久</option>
+            </select>
+            <label class="book-limit" hidden><input type="number" id="stop-books" aria-label="目標本數" min="1" step="1" value="1"> 本</label>
+            <select id="stop-minutes" aria-label="朗讀時間" hidden>
+              <option value="15">15 分鐘</option>
+              <option value="30">30 分鐘</option>
+              <option value="45">45 分鐘</option>
+              <option value="60">60 分鐘</option>
+              <option value="75">75 分鐘</option>
+              <option value="90">90 分鐘</option>
+              <option value="105">105 分鐘</option>
+              <option value="120">120 分鐘</option>
+            </select>
+          </div>
+        </div>
         <div class="turn-speed" role="radiogroup" aria-labelledby="turn-speed-label">
           <span id="turn-speed-label">翻頁速度</span>
           <div class="speed-options">
@@ -99,7 +128,6 @@
             <label><input type="radio" name="turn-speed" value="fast"><span>快</span></label>
           </div>
         </div>
-        <p id="audio-message" role="status"></p>
         <p id="voice-note"></p>
         <button type="button" id="resume-page" hidden></button>
       </div>
@@ -113,10 +141,11 @@
       <dt><svg class="ic"><use href="#i-book"/></svg>我來講</dt><dd>自己掌握節奏。點左右翻頁鍵、滑動書頁，或用鍵盤方向鍵翻書。</dd>
       <dt><svg class="ic"><use href="#i-audio"/></svg>AI 朗讀</dt><dd>從封面開始會翻進第一頁，從故事中開始則朗讀眼前這頁。每頁念完會稍停再翻頁。</dd>
       <dt><svg class="ic"><use href="#i-shelf"/></svg>無限讀書</dt><dd>開啟時，AI 朗讀會在封底稍停，再翻開右側的新書。優先挑未讀的書，全部讀過後按書架順序循環。關閉就會停在本書封底。</dd>
+      <dt><svg class="ic"><use href="#i-time"/></svg>停止條件</dt><dd>選「讀幾本」可在讀完指定本數後停止。選「讀多久」可設定 15 到 120 分鐘，每 15 分鐘一檔。時間到了會念完目前這本，再停在封底。</dd>
       <dt><svg class="ic"><use href="#i-time"/></svg>翻頁速度</dt><dd>選「慢」可以多看一會兒插畫，選「快」就會早一點翻頁。手動翻書時，也會用選好的速度翻動書頁。</dd>
       <dt><svg class="ic"><use href="#i-expand"/></svg>全螢幕</dt><dd>點右上角的四角圖示放大畫面。再點一次，或按鍵盤上的 Esc，就能回到原來的大小。</dd>
     </dl>
-    <p>讀到一半想接著講，點「我來講」就會停在當頁。</p>
+    <p>點「暫停」可保留本數與朗讀時間，點「繼續」可接著聽。點「停止」或「我來講」會結束這一輪並留在當頁。</p>
   </dialog>
 </body>
 </html>

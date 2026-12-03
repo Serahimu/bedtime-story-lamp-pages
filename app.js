@@ -14,6 +14,15 @@ const jacketSpread = binding.querySelector('.jacket-spread');
 const jacketNotes = binding.querySelector('.jacket-notes');
 const guide = $('#guide');
 const textMode = $('#text-mode');
+const readingLimit = $('#reading-limit');
+const stopMode = $('#stop-mode');
+const stopBooks = $('#stop-books');
+const stopMinutes = $('#stop-minutes');
+const playbackActions = $('#playback-actions');
+const pauseButton = $('#pause-reading');
+const readingProgress = $('#reading-progress');
+const progressValue = $('#reading-progress-value');
+const stopNote = $('#reading-stop-note');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 640px)');
 const root = document.documentElement;
@@ -31,8 +40,13 @@ let routeVersion = 0;
 let pageNumber = 0;
 let nextBook = null;
 let continuous = true;
+let bookLimit = 1;
+let continuousSession = null;
 let showZhuyin = true;
 let listening = false;
+let pausedAt = null;
+let resumeNarration = null;
+let progressTimer;
 let utterance = null;
 let playbackVersion = 0;
 let pendingTurn = null;
@@ -48,6 +62,13 @@ try {
   const savedPages = JSON.parse(localStorage.getItem('lamp.pages') || '{}');
   if (savedPages && typeof savedPages === 'object' && !Array.isArray(savedPages)) progress = savedPages;
   latestBook = localStorage.getItem('lamp.latest');
+  const savedLimit = JSON.parse(localStorage.getItem('lamp.readingLimit'));
+  stopMode.value = savedLimit?.mode;
+  if (!stopMode.value) stopMode.value = 'none';
+  stopMinutes.value = savedLimit?.minutes;
+  if (!stopMinutes.value) stopMinutes.value = '15';
+  if (Number.isSafeInteger(savedLimit?.books) && savedLimit.books > 0) bookLimit = savedLimit.books;
+  stopBooks.value = bookLimit;
 } catch { /* Reading also works with browser storage disabled. */ }
 
 function element(tag, css, text) {
@@ -190,44 +211,131 @@ function clearPlayback() {
   audio.onended = null;
   audio.onerror = null;
   audio.pause();
+  resumeNarration = null;
   if (utterance) {
     utterance.onend = null;
     utterance.onerror = null;
     deviceSpeech.cancel();
+    if (deviceSpeech.paused) deviceSpeech.resume();
     utterance = null;
   }
   $('#audio-message').textContent = '';
 }
+function resetContinuousSession() {
+  continuousSession = listening && continuous
+    ? { startedAt: pausedAt ?? performance.now(), completedBooks: 0, bookFinished: false }
+    : null;
+}
+function elapsedReadingMs() {
+  return (pausedAt ?? performance.now()) - continuousSession.startedAt;
+}
+function formatReadingTime(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+function renderReadingProgress() {
+  readingProgress.hidden = !listening || (!continuousSession && pausedAt === null);
+  let value = '';
+  let note = '';
+  if (continuousSession) {
+    const { completedBooks } = continuousSession;
+    if (stopMode.value === 'minutes') {
+      const elapsed = Math.floor(elapsedReadingMs() / 1000);
+      const total = Number(stopMinutes.value) * 60;
+      value = '已朗讀 ' + formatReadingTime(elapsed) + ' / ' + formatReadingTime(total);
+      if (elapsed < total) value += ' · 剩 ' + formatReadingTime(total - elapsed);
+      note = elapsed >= total ? '時間已到，讀完這本就停' : '時間到了會念完當時那本再停';
+    } else if (stopMode.value === 'books') {
+      value = '已讀 ' + completedBooks + ' / ' + bookLimit + ' 本';
+      note = completedBooks >= bookLimit ? '本數已達標，停在這本封底' : '讀完第 ' + bookLimit + ' 本就停';
+    } else {
+      value = '已讀 ' + completedBooks + ' 本';
+      note = '持續朗讀';
+    }
+    if (activeBook?.series && !pickNextBook(activeBook)) note = '這是系列最後一本，讀完就停';
+  }
+  if (pausedAt !== null) note = note ? '已暫停 · ' + note : '已暫停';
+  if (progressValue.textContent !== value) progressValue.textContent = value;
+  if (stopNote.textContent !== note) stopNote.textContent = note;
+}
+function syncReadingProgress() {
+  clearInterval(progressTimer);
+  renderReadingProgress();
+  if (continuousSession && stopMode.value === 'minutes' && pausedAt === null) {
+    progressTimer = setInterval(renderReadingProgress, 1000);
+  }
+}
 function showMode(value) {
   listening = value;
+  pausedAt = null;
+  resetContinuousSession();
   $('#listen').setAttribute('aria-pressed', String(value));
   $('#parent').setAttribute('aria-pressed', String(!value));
+  if (!value && playbackActions.contains(document.activeElement)) $('#listen').focus({ preventScroll: true });
+  playbackActions.hidden = !value;
+  pauseButton.textContent = '暫停';
+  syncReadingProgress();
 }
 function parentMode() {
   clearPlayback();
   showMode(false);
 }
-function scheduleNextPage(endedAt = performance.now()) {
+function stopAtReadingLimit() {
+  if (!continuousSession) return false;
+  let message;
+  if (stopMode.value === 'books' && continuousSession.completedBooks >= bookLimit) {
+    message = '已讀完 ' + continuousSession.completedBooks + ' 本，朗讀已停止。';
+  } else if (stopMode.value === 'minutes' && elapsedReadingMs() >= Number(stopMinutes.value) * 60_000) {
+    message = '已達 ' + stopMinutes.value + ' 分鐘，這本已讀完。';
+  }
+  if (!message) return false;
+  parentMode();
+  $('#audio-message').textContent = message;
+  return true;
+}
+function scheduleNextPage(endedAt = pausedAt ?? performance.now()) {
   clearTimeout(pendingTurn?.timer);
+  pendingTurn = { endedAt, timer: null };
+  if (pausedAt !== null) return;
   const ticket = playbackVersion;
   const atBack = pageNumber === activeBook.pageCount + 1;
   const delay = atBack ? turnSpeeds[turnSpeed].jacketMs : turnSpeeds[turnSpeed].pauseMs;
   const remaining = Math.max(0, endedAt + delay - performance.now());
-  const timer = setTimeout(() => {
+  pendingTurn.timer = setTimeout(() => {
     if (ticket !== playbackVersion || !listening) return;
-    if (atBack) { if (continuous) openNextBook(); }
+    if (atBack) { if (continuous) openNextBook(true); }
     else goToPage(pageNumber + 1);
   }, remaining);
-  pendingTurn = { endedAt, timer };
+}
+function pauseReading() {
+  if (!listening || pausedAt !== null) return;
+  pausedAt = performance.now();
+  clearTimeout(pendingTurn?.timer);
+  audio.pause();
+  if (utterance) deviceSpeech.pause();
+  $('#audio-message').textContent = '';
+  pauseButton.textContent = '繼續';
+  syncReadingProgress();
+}
+function resumeReading() {
+  const pausedFor = performance.now() - pausedAt;
+  if (continuousSession) continuousSession.startedAt += pausedFor;
+  pausedAt = null;
+  pauseButton.textContent = '暫停';
+  syncReadingProgress();
+  if (pageNumber === activeBook.pageCount + 1 && stopAtReadingLimit()) return;
+  if (pendingTurn) scheduleNextPage(pendingTurn.endedAt + pausedFor);
+  else if (resumeNarration) resumeNarration();
+  else if (!turnAnimation) startVoice();
 }
 function startVoice() {
-  if (!activeBook || !listening) return;
+  if (!activeBook || !listening || pausedAt !== null) return;
   if (pageNumber === activeBook.pageCount + 1) {
+    if (stopAtReadingLimit()) return;
     if (!continuous || !nextBook) { parentMode(); return; }
     const ticket = playbackVersion;
     const jackets = jacketSpread.querySelectorAll('.jacket-image');
     Promise.allSettled([...jackets].map(img => img.decode?.())).then(() => {
-      if (ticket === playbackVersion && listening && continuous) scheduleNextPage();
+      if (ticket === playbackVersion && listening && continuous && !pendingTurn) scheduleNextPage();
     });
     return;
   }
@@ -240,6 +348,12 @@ function startVoice() {
   };
   const ended = () => {
     if (ticket !== playbackVersion || !listening) return;
+    resumeNarration = null;
+    if (continuousSession && !continuousSession.bookFinished && pageNumber === activeBook.pageCount) {
+      continuousSession.completedBooks++;
+      continuousSession.bookFinished = true;
+      renderReadingProgress();
+    }
     scheduleNextPage();
   };
   if (!activeBook.hasNarration) {
@@ -256,6 +370,7 @@ function startVoice() {
     utterance.rate = .92;
     utterance.onend = () => { if (ticket === playbackVersion) utterance = null; ended(); };
     utterance.onerror = () => fail('裝置語音暫時無法使用，可以用「我來講」繼續共讀。');
+    resumeNarration = () => deviceSpeech.resume();
     try { deviceSpeech.speak(utterance); }
     catch { fail('裝置語音暫時無法使用，可以用「我來講」繼續共讀。'); }
     return;
@@ -264,9 +379,12 @@ function startVoice() {
   audio.src = asset(activeBook, pageNumber, true);
   audio.onerror = audioFailed;
   audio.onended = () => { if (audio.ended) ended(); };
-  audio.play().catch(error => {
-    if (error.name !== 'AbortError') audioFailed();
-  });
+  resumeNarration = () => {
+    audio.play().catch(error => {
+      if (error.name !== 'AbortError') audioFailed();
+    });
+  };
+  resumeNarration();
 }
 
 function phoneticText(text, readings) {
@@ -505,8 +623,10 @@ function goToPage(n, immediateVoice = false, book = activeBook) {
   else settled();
   if (immediateVoice && listening) startVoice();
 }
-async function openNextBook() {
+async function openNextBook(automatic = false) {
   if (!activeBook || !nextBook || pageNumber !== activeBook.pageCount + 1) return;
+  if (automatic && pausedAt !== null) return;
+  if (stopAtReadingLimit() && automatic) return;
   const target = nextBook;
   const hash = location.hash;
   clearPlayback();
@@ -515,13 +635,15 @@ async function openNextBook() {
     $('#audio-message').textContent = '正在翻開《' + target.title + '》…';
     try { await loadBook(target); }
     catch {
-      if (ticket !== playbackVersion || location.hash !== hash) return;
+      if (ticket !== playbackVersion || location.hash !== hash || (automatic && pausedAt !== null)) return;
       parentMode();
       $('#audio-message').textContent = '下一本暫時連不上。點右側封面可以重試。';
       return;
     }
   }
   if (ticket !== playbackVersion || location.hash !== hash) return;
+  if (automatic && (pausedAt !== null || stopAtReadingLimit())) return;
+  if (continuousSession) continuousSession.bookFinished = false;
   goToPage(1, false, target);
 }
 function turnBy(delta) {
@@ -543,6 +665,7 @@ function configureBook() {
     $('#voice-note').textContent = canReadLocally ? '本書的正式旁白製作中，AI 朗讀會使用裝置的中文語音。' : '本書旁白錄製中，可以先親子共讀。';
     if (canReadLocally) deviceSpeech.getVoices();
   }
+  renderReadingProgress();
 }
 function closeBook() {
   if ($('#reader').hidden) return;
@@ -635,10 +758,30 @@ textMode.addEventListener('change', event => {
 });
 const continuousSwitch = $('#continuous');
 continuousSwitch.checked = continuous;
+function syncReadingLimit() {
+  readingLimit.hidden = !continuous;
+  stopBooks.parentElement.hidden = stopMode.value !== 'books';
+  stopMinutes.hidden = stopMode.value !== 'minutes';
+}
+syncReadingLimit();
 continuousSwitch.addEventListener('change', () => {
   continuous = continuousSwitch.checked;
+  resetContinuousSession();
+  syncReadingLimit();
+  syncReadingProgress();
   try { localStorage.setItem('lamp.continuous', continuous ? 'on' : 'off'); } catch { /* Session preference still applies. */ }
   if (!continuous && activeBook && pageNumber === activeBook.pageCount + 1) parentMode();
+});
+readingLimit.addEventListener('change', () => {
+  const count = stopBooks.valueAsNumber;
+  if (Number.isSafeInteger(count) && count > 0) bookLimit = count;
+  stopBooks.value = bookLimit;
+  syncReadingLimit();
+  syncReadingProgress();
+  try {
+    localStorage.setItem('lamp.readingLimit', JSON.stringify({ mode: stopMode.value, books: bookLimit, minutes: stopMinutes.value }));
+  } catch { /* Session preference still applies. */ }
+  if (pausedAt === null && activeBook && pageNumber === activeBook.pageCount + 1) stopAtReadingLimit();
 });
 for (const option of document.querySelectorAll('input[name="turn-speed"]')) {
   option.checked = option.value === turnSpeed;
@@ -649,7 +792,13 @@ for (const option of document.querySelectorAll('input[name="turn-speed"]')) {
   });
 }
 $('#parent').addEventListener('click', parentMode);
+pauseButton.addEventListener('click', () => { if (pausedAt === null) pauseReading(); else resumeReading(); });
+$('#stop-reading').addEventListener('click', () => {
+  parentMode();
+  $('#audio-message').textContent = '已停止朗讀。';
+});
 $('#listen').addEventListener('click', () => {
+  if (pausedAt !== null) { resumeReading(); return; }
   if (listening) return;
   clearPlayback();
   finishAnimation();
@@ -739,14 +888,14 @@ document.addEventListener('keydown', event => {
   }
   if (!activeBook) return;
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-    if (event.target.matches('input[type="radio"]')) return;
+    if (event.target.matches('input, select')) return;
     event.preventDefault();
     turnBy(event.key === 'ArrowRight' ? 1 : -1);
   } else if (event.key === 'Escape') location.hash = 'shelf';
 });
 for (const button of document.querySelectorAll('.guide-open')) {
   button.addEventListener('click', () => {
-    if (activeBook && listening) parentMode();
+    pauseReading();
     guide.showModal();
   });
 }
@@ -756,7 +905,7 @@ guide.addEventListener('click', event => {
   if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) guide.close();
 });
 window.addEventListener('pagehide', parentMode);
-document.addEventListener('visibilitychange', () => { if (document.hidden && listening) parentMode(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseReading(); });
 window.addEventListener('hashchange', () => { if (books.size) route(); });
 
 async function loadLibrary() {
