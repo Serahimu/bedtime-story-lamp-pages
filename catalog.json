@@ -2077,7 +2077,7 @@
     "storyType": "認識情緒",
     "pageCount": 16,
     "readingSeconds": 91,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2090,7 +2090,7 @@
     "storyType": "認識情緒",
     "pageCount": 16,
     "readingSeconds": 96,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2103,7 +2103,7 @@
     "storyType": "生活認知",
     "pageCount": 16,
     "readingSeconds": 105,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
