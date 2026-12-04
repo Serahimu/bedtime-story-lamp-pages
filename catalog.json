@@ -2558,7 +2558,7 @@
     "storyType": "動手解難",
     "pageCount": 16,
     "readingSeconds": 99,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -2597,7 +2597,7 @@
     "storyType": "友善與合作",
     "pageCount": 16,
     "readingSeconds": 104,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
@@ -3104,7 +3104,7 @@
     "storyType": "認識情緒",
     "pageCount": 16,
     "readingSeconds": 90,
-    "hasNarration": false,
+    "hasNarration": true,
     "hasZhuyin": true
   },
   {
