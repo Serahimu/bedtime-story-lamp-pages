@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#132924">
   <meta name="description" content="枕邊故事燈的原創繁體中文繪本。翻開一頁，聽台灣國語旁白，也可以關掉聲音，親自講給孩子聽。">
   <link rel="icon" href="./assets/lamp.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=18">
+  <link rel="stylesheet" href="./style.css?v=19">
   <title>枕邊故事燈｜睡前繪本書架</title>
-  <script src="./app.js?v=16" type="module"></script>
+  <script src="./app.js?v=17" type="module"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -49,9 +49,14 @@
       </section>
       <section id="shelf" class="library" aria-labelledby="shelf-title"><div class="shell">
         <div class="shelf-heading"><div class="shelf-title"><svg class="ic"><use href="#i-shelf"/></svg><h2 id="shelf-title">故事書架</h2></div><span id="book-count" aria-live="polite" aria-atomic="true"></span></div>
-        <div class="shelf-filters" id="shelf-filters" role="group" aria-labelledby="story-type-label" hidden>
+        <div class="shelf-filters" id="shelf-filters" role="group" aria-label="書架篩選" hidden>
+          <label class="filter-label" for="book-search">搜尋繪本</label>
+          <div class="shelf-search">
+            <input type="search" id="book-search" placeholder="輸入書名、角色或關鍵字" aria-controls="catalog">
+            <button type="button" id="clear-book-search" aria-label="清除搜尋關鍵字" hidden>清除</button>
+          </div>
           <span class="filter-label" id="story-type-label">故事類型</span>
-          <div class="filter-options"></div>
+          <div class="filter-options" role="group" aria-labelledby="story-type-label"></div>
           <label class="filter-label" for="art-style">插畫風格</label>
           <select id="art-style" aria-controls="catalog"></select>
           <label class="filter-label" for="series-filter">繪本系列</label>

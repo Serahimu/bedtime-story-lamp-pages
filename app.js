@@ -2,6 +2,9 @@ const $ = selector => document.querySelector(selector);
 const books = new Map();
 let selectedStoryType = '';
 const filterBar = $('#shelf-filters');
+const storyTypes = filterBar.querySelector('.filter-options');
+const bookSearch = $('#book-search');
+const clearBookSearch = $('#clear-book-search');
 const artStyle = $('#art-style');
 const seriesFilter = $('#series-filter');
 const audio = $('#voice');
@@ -142,22 +145,30 @@ function buildShelfFilters(catalog) {
     button.setAttribute('aria-controls', 'catalog');
     return button;
   });
-  filterBar.querySelector('.filter-options').replaceChildren(...options);
+  storyTypes.replaceChildren(...options);
   const styles = new Set(catalog.map(book => book.artStyle).filter(Boolean));
   artStyle.replaceChildren(new Option('全部風格', ''), ...[...styles].map(style => new Option(style, style)));
   const series = new Set(catalog.map(book => book.series).filter(Boolean));
   seriesFilter.replaceChildren(new Option('全部繪本', ''), ...[...series].map(name => new Option(name, name)));
-  filterBar.hidden = !available.size;
+  filterBar.hidden = false;
+}
+function matchesKeywords(book, keywords) {
+  const text = [book.title, book.blurb, book.theme, book.storyType, book.artStyle, book.series,
+    book.series ? episodeLabel(book) : '', book.id].join('\n').normalize('NFKC').toLowerCase();
+  return keywords.every(keyword => text.includes(keyword));
 }
 function drawShelf() {
   const catalog = $('#catalog');
   const { pauseMs, animationMs } = turnSpeeds[turnSpeed];
   const secondsBetweenPages = (pauseMs + (reduceMotion.matches ? 0 : animationMs)) / 1000;
+  const keywords = bookSearch.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  clearBookSearch.hidden = !bookSearch.value;
   const matches = [...books.values()].filter(book =>
     (!selectedStoryType || book.storyType === selectedStoryType) &&
     (!artStyle.value || book.artStyle === artStyle.value) &&
-    (!seriesFilter.value || book.series === seriesFilter.value));
-  for (const button of filterBar.querySelectorAll('button')) {
+    (!seriesFilter.value || book.series === seriesFilter.value) &&
+    (!keywords.length || matchesKeywords(book, keywords)));
+  for (const button of storyTypes.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.value === selectedStoryType));
   }
   const cards = matches.map(book => {
@@ -694,6 +705,7 @@ async function route() {
       seriesFilter.value = series.value;
       selectedStoryType = '';
       artStyle.value = '';
+      bookSearch.value = '';
       if ($('#reader').hidden) drawShelf();
     }
     closeBook();
@@ -740,10 +752,16 @@ $('#catalog').addEventListener('click', event => {
   const card = event.target.closest('a.book-card');
   if (card) lastTrigger = card.hash.split('/')[1];
 });
-filterBar.addEventListener('click', event => {
+storyTypes.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   selectedStoryType = button.value;
+  drawShelf();
+});
+bookSearch.addEventListener('input', drawShelf);
+clearBookSearch.addEventListener('click', () => {
+  bookSearch.value = '';
+  bookSearch.focus();
   drawShelf();
 });
 artStyle.addEventListener('change', drawShelf);
